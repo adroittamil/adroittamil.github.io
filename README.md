@@ -24,3 +24,6 @@ Includes optimized metadata-free WebP portrait and travel photos, mobile layout 
 
 ## Portfolio v3
 Licenses and certifications are maintained in `data/profile.json` and rendered on the homepage and professional profile. Known expired credentials are labeled; missing issue dates and verification URLs are not invented. Public repository listing and API refresh have been removed.
+
+## Published stories
+Medium links are configured in `data/profile.json`. The static `wallet-security.html` guide summarizes the supplied digital wallet presentation. Original presentation and video files are not currently hosted.
