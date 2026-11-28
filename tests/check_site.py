@@ -39,3 +39,10 @@ for name in ('index.html','resume.html'):
 assert 'github' not in pages['index.html'].ids and 'repo-grid' not in pages['index.html'].ids
 assert 'api.github.com/users/' not in (root/'assets/app.js').read_text()
 print('PASS: credentials and public repository dashboard removal')
+
+assert len(data['stories']) == 2
+for story in data['stories']:
+    assert story['url'] in (root/'index.html').read_text()
+    if story.get('resource'): assert (root/story['resource']).is_file()
+assert 'wallet-security.html' in pages
+print('PASS: published stories and wallet guide')
