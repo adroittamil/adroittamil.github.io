@@ -1,7 +1,7 @@
 /* Frost & Royal: a small, shared design system with no remote dependencies. */
 :root {
   color-scheme: light;
-  --bg: #e9edff; --ink: #14254c; --sub: #465b80; --blue: #234ba2;
+  --bg: #e9edff; --ink: #14254c; --sub: #3f5375; --blue: #234ba2;
   --glass: rgba(255,255,255,.75); --surface: rgba(248,251,255,.88);
   --line: #bdcdec; --chip: #e9f0ff; --focus: #153d91;
   --shadow: 0 16px 44px #254b9d12; --radius: 24px;
