@@ -28,3 +28,14 @@ data=json.loads((root/'data/profile.json').read_text())
 for item in data['projects']:assert (root/(item['slug']+'.html')).is_file()
 for image in data['photos'].values():assert (root/image).read_bytes()[:4]==b'RIFF'
 print(f'PASS: {len(pages)} HTML pages, internal links, image references and JSON')
+
+assert len(data['certifications']) == 15
+assert len({c['name'] for c in data['certifications']}) == 15
+assert sum(bool(c['expired']) for c in data['certifications']) == 2
+assert 'publicRepositories' not in data
+for name in ('index.html','resume.html'):
+    content=(root/name).read_text()
+    assert content.count('class="tile cert-card"')==len(data['certifications'])
+assert 'github' not in pages['index.html'].ids and 'repo-grid' not in pages['index.html'].ids
+assert 'api.github.com/users/' not in (root/'assets/app.js').read_text()
+print('PASS: credentials and public repository dashboard removal')
