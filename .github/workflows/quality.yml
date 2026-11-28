@@ -1,0 +1,40 @@
+name: Portfolio quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate static pages
+        run: |
+          python3 -m py_compile build.py
+          python3 tests/check_site.py
+          python3 build.py
+          python3 tests/check_site.py
+          node --check assets/app.js
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test mobile and desktop
+        run: |
+          python3 -m http.server 8000 > /tmp/portfolio-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          node tests/browser.mjs
+      - name: Save visual snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-browser-snapshots
+          path: test-artifacts/
+          if-no-files-found: ignore
