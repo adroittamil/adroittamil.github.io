@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adroittamil.github.io/sitemap.xml

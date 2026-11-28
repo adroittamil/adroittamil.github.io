@@ -1,6 +1,6 @@
 {
   "name": "Tamilselvan Ramalingam",
-  "headline": "Engineering delivery lead · Mobile & QA architect",
+  "headline": "Engineering Delivery Lead · Mobile Architecture & Quality Strategy",
   "summary": "Engineering leader focused on scalable mobile architecture, reliable software delivery, intelligent test automation and practical developer experience.",
   "experience": "19+",
   "github": "https://github.com/adroittamil",
@@ -15,6 +15,13 @@
         "Kotlin",
         "Jetpack Compose",
         "Supabase"
+      ],
+      "slug": "pavilionops",
+      "features": [
+        "Squad and tournament administration",
+        "Match scheduling, polls and scoring workflows",
+        "Player statistics and club expense tracking",
+        "Role-based administration and player access"
       ]
     },
     {
@@ -26,6 +33,12 @@
         "Android",
         "Kotlin",
         "Material Design"
+      ],
+      "slug": "siprhythm",
+      "features": [
+        "Hydration-focused daily routines",
+        "Accessible mobile interface",
+        "Personal wellness experience"
       ]
     },
     {
@@ -38,6 +51,12 @@
         "Espresso",
         "WireMock",
         "Applitools"
+      ],
+      "slug": "mobile-framework",
+      "features": [
+        "Native mobile UI automation with Espresso and XCUITest",
+        "Service virtualization and API contract testing",
+        "Visual regression and CI quality gates"
       ]
     },
     {
@@ -49,6 +68,12 @@
         "MCP",
         "Agentic AI",
         "Automation"
+      ],
+      "slug": "agentic-ai",
+      "features": [
+        "Tool contracts and least-privilege access",
+        "Repeatable evaluations and auditable workflows",
+        "Human oversight for consequential actions"
       ]
     }
   ],
@@ -113,5 +138,15 @@
       "category": "AI & MCP",
       "body": "Start with narrow permissions, explicit tool contracts, audit logs and repeatable evaluation. Separate read-only discovery from write operations and keep humans in control of consequential changes."
     }
+  ],
+  "photos": {
+    "portrait": "assets/portrait.webp",
+    "travel": "assets/travel.webp"
+  },
+  "publicRepositories": [
+    "android-comprehensive",
+    "android-app-development-with-kotlin",
+    "KarateWebServicesTestingProject",
+    "gherkin-lint"
   ]
 }

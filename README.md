@@ -18,3 +18,6 @@ Static, responsive Liquid Glass-inspired portfolio. No build dependency, paid se
 - The JSON source can later be replaced by a server-backed data adapter with validation; no database connection is configured now.
 
 This version uses native HTML, CSS, JavaScript and a standard-library Python generator rather than Astro/React/Tailwind, to simplify deployment and avoid external dependencies. No custom Actions workflow is required for branch-based Pages publishing.
+
+## Portfolio v2
+Includes optimized metadata-free WebP portrait and travel photos, mobile layout improvements, project detail pages, a public GitHub activity refresh, sitemap and robots.txt. Run `python3 build.py` to regenerate portfolio and project pages; run `python3 tests/check_site.py` to validate local references. Store links, app-specific privacy policies, verified résumé dates and app screenshots remain to be supplied. No private repository links are published.
