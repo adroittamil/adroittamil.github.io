@@ -1,0 +1,14 @@
+{
+  "name": "tamilselvan-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quality checks for the static portfolio",
+  "scripts": {
+    "check:static": "python3 tests/check_site.py",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.65.1"
+  }
+}

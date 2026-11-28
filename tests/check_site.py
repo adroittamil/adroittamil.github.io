@@ -1,55 +1,182 @@
+"""Check the committed static site without fetching third-party services."""
+from collections import Counter
 from html.parser import HTMLParser
-from pathlib import Path
-from urllib.parse import urlsplit, unquote
 import json
-root=Path(__file__).resolve().parents[1]
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = 'https://adroittamil.github.io'
+PANEL_IDS = ('overview', 'projects', 'medium', 'certifications', 'expertise', 'resume', 'contact')
+
+
 class Page(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.ids=set(); self.links=[]
-    def handle_starttag(self,tag,attrs):
-        a=dict(attrs)
+    def __init__(self, name):
+        super().__init__(convert_charrefs=True)
+        self.name = name
+        self.ids = set()
+        self.links = []
+        self.elements = []
+        self.counts = Counter()
+        self.meta = {}
+        self.canonicals = []
+        self.title = ''
+        self.structured_data = []
+        self._in_title = False
+        self._json_buffer = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        self.elements.append((tag, a))
+        self.counts[tag] += 1
         if 'id' in a:
-            assert a['id'] not in self.ids, 'Duplicate ID: '+a['id']
+            assert a['id'] not in self.ids, f'{self.name}: duplicate ID {a["id"]}'
             self.ids.add(a['id'])
-        for k in ('src','href'):
-            if k in a:self.links.append(a[k])
-        if tag=='img': assert a.get('alt'), 'Missing image alt'
-pages={}
-for f in root.glob('*.html'):
-    p=Page();p.feed(f.read_text());pages[f.name]=p
-for name,p in pages.items():
-    for link in p.links:
-        u=urlsplit(link)
-        if u.scheme or u.netloc:continue
-        path=unquote(u.path) or name
-        assert (root/path).is_file(), f'{name}: missing {path}'
-        if u.fragment and path in pages: assert u.fragment in pages[path].ids, f'{name}: missing anchor {link}'
-data=json.loads((root/'data/profile.json').read_text())
-for item in data['projects']:assert (root/(item['slug']+'.html')).is_file()
-for image in data['photos'].values():assert (root/image).read_bytes()[:4]==b'RIFF'
-print(f'PASS: {len(pages)} HTML pages, internal links, image references and JSON')
+        for key in ('src', 'href', 'poster'):
+            if a.get(key):
+                self.links.append(a[key])
+        if a.get('srcset'):
+            self.links.extend(entry.strip().split()[0] for entry in a['srcset'].split(',') if entry.strip())
+        if tag == 'html':
+            assert a.get('lang') == 'en', f'{self.name}: missing document language'
+            assert a.get('data-theme') == 'light', f'{self.name}: source must default to Light Frost'
+        if tag == 'img':
+            assert 'alt' in a, f'{self.name}: image needs an alt attribute'
+        if tag == 'video':
+            assert a.get('preload') == 'none', f'{self.name}: defer optional video downloads'
+            assert 'autoplay' not in a, f'{self.name}: unexpected video autoplay'
+        if tag == 'meta':
+            key = a.get('name') or a.get('property')
+            if key:
+                assert key not in self.meta, f'{self.name}: duplicate metadata {key}'
+                self.meta[key] = a.get('content', '').strip()
+        if tag == 'link' and 'canonical' in a.get('rel', '').split():
+            self.canonicals.append(a.get('href'))
+        if tag == 'title':
+            self._in_title = True
+        if tag == 'script' and a.get('type') == 'application/ld+json':
+            self._json_buffer = ''
 
-assert len(data['certifications']) == 15
-assert len({c['name'] for c in data['certifications']}) == 15
-assert sum(bool(c['expired']) for c in data['certifications']) == 2
-assert 'publicRepositories' not in data
-for name in ('index.html','resume.html'):
-    content=(root/name).read_text()
-    assert content.count('cert-card"')==len(data['certifications'])
-assert 'github' not in pages['index.html'].ids and 'repo-grid' not in pages['index.html'].ids
-assert 'api.github.com/users/' not in (root/'assets/app.js').read_text()
-print('PASS: credentials and public repository dashboard removal')
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if self._json_buffer is not None:
+            self._json_buffer += data
 
-assert len(data['stories']) >= 2
-for story in data['stories']:
-    assert story['url'] in (root/'index.html').read_text()
-    if story.get('resource'): assert (root/story['resource']).is_file()
-assert 'wallet-security.html' in pages
-print('PASS: published stories and wallet guide')
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self._in_title = False
+        if tag == 'script' and self._json_buffer is not None:
+            self.structured_data.append(json.loads(self._json_buffer))
+            self._json_buffer = None
 
-home=(root/'index.html').read_text()
-assert home.count('role="tabpanel"')==7
-assert home.count('role="tab"')==7
-assert '@@' not in home
-assert 'api.github.com/users/' not in (root/'assets/dashboard.js').read_text()
-print('PASS: dashboard panels and legacy links')
+    def with_class(self, name):
+        return [(tag, a) for tag, a in self.elements if name in a.get('class', '').split()]
+
+
+pages = {}
+for path in sorted(ROOT.glob('*.html')):
+    page = Page(path.name)
+    page.feed(path.read_text(encoding='utf-8'))
+    page.close()
+    pages[path.name] = page
+
+assert pages, 'No generated HTML pages found'
+for name, page in pages.items():
+    assert page.counts['html'] == page.counts['title'] == page.counts['h1'] == page.counts['main'] == 1, f'{name}: expected one document, title, main and h1'
+    assert page.title.strip(), f'{name}: empty title'
+    assert len(page.canonicals) == 1, f'{name}: expected one canonical URL'
+    canonical = page.canonicals[0]
+    expected = ORIGIN + ('/' if name == 'index.html' else '/' + name)
+    assert canonical == expected, f'{name}: canonical must be {expected}'
+    for key in ('description', 'og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'twitter:card', 'twitter:image'):
+        assert page.meta.get(key), f'{name}: missing {key}'
+    assert page.meta['og:url'] == canonical, f'{name}: Open Graph URL differs from canonical'
+    assert page.meta['twitter:card'] == 'summary_large_image', f'{name}: expected a large social preview'
+    for key in ('og:image', 'twitter:image'):
+        image_url = urlsplit(page.meta[key])
+        assert image_url.scheme == 'https' and image_url.netloc == urlsplit(ORIGIN).netloc, f'{name}: {key} must be an absolute hosted image URL'
+        assert (ROOT / unquote(image_url.path).lstrip('/')).is_file(), f'{name}: missing social preview image'
+    assert page.structured_data, f'{name}: missing structured data'
+    for item in page.structured_data:
+        items = item if isinstance(item, list) else [item]
+        assert all(isinstance(node, dict) for node in items), f'{name}: invalid JSON-LD object'
+        assert any(node.get('@context') in ('https://schema.org', 'https://schema.org/') for node in items), f'{name}: missing schema.org context'
+    assert 'theme' in page.ids, f'{name}: missing theme control'
+    for link in page.links:
+        url = urlsplit(link)
+        if url.netloc and url.netloc != urlsplit(ORIGIN).netloc:
+            continue
+        if url.scheme and url.scheme not in ('http', 'https'):
+            continue
+        path = unquote(url.path)
+        if path.startswith('/'):
+            path = path.lstrip('/') or 'index.html'
+        elif not path:
+            path = name
+        if path.endswith('/'):
+            path += 'index.html'
+        target = (ROOT / path).resolve()
+        assert target.is_relative_to(ROOT), f'{name}: local link escapes the site root: {link}'
+        assert target.is_file(), f'{name}: missing local resource {link}'
+        if url.fragment and target.name in pages and target.parent == ROOT:
+            assert unquote(url.fragment) in pages[target.name].ids, f'{name}: missing anchor {link}'
+
+assert len({p.title.strip() for p in pages.values()}) == len(pages), 'Page titles must be distinct'
+assert len({p.meta['description'] for p in pages.values()}) == len(pages), 'Page descriptions must be distinct'
+print(f'PASS: {len(pages)} pages, internal links, semantic landmarks, themes, social metadata and JSON-LD')
+
+profile = json.loads((ROOT / 'data/profile.json').read_text(encoding='utf-8'))
+for project in profile['projects']:
+    assert project['slug'] + '.html' in pages, f'Missing project page: {project["slug"]}'
+for image in profile['photos'].values():
+    path = ROOT / image.lstrip('/')
+    assert path.read_bytes()[:4] == b'RIFF', f'Invalid WebP image: {image}'
+certifications = profile['certifications']
+assert certifications and len({c['name'] for c in certifications}) == len(certifications), 'Credentials must be nonempty and distinct'
+expired_count = sum(bool(c.get('expired')) for c in certifications)
+for name in ('index.html', 'resume.html'):
+    assert len(pages[name].with_class('cert-card')) == len(certifications), f'{name}: missing credential cards'
+    assert len(pages[name].with_class('cert-expired')) == expired_count, f'{name}: incorrect historical expiration count'
+assert 'publicRepositories' not in profile
+assert not ({'repo-grid', 'refresh-repos'} & pages['index.html'].ids), 'Repository dashboard must stay removed'
+for script in (ROOT / 'assets').glob('*.js'):
+    assert 'api.github.com/users/' not in script.read_text(encoding='utf-8'), f'{script.name}: unexpected repository API fetching'
+print(f'PASS: {len(certifications)} credentials, {expired_count} historical expirations, and repository-dashboard removal')
+
+home = pages['index.html']
+panels = [(tag, a) for tag, a in home.elements if 'data-panel' in a]
+assert {a['id'] for _, a in panels} == set(PANEL_IDS) and len(panels) == len(PANEL_IDS), 'Expected seven static content panels'
+tabs = [(tag, a) for tag, a in home.elements if 'data-tab' in a]
+assert len(tabs) == len(PANEL_IDS), 'Expected seven section links'
+for tag, attrs in tabs:
+    assert tag == 'a' and attrs.get('href') == '#' + attrs.get('data-tab', ''), 'Section navigation must use real links'
+    assert attrs.get('tabindex', '0') != '-1', 'Baseline navigation must be keyboard accessible without JavaScript'
+    assert attrs.get('role') != 'tab', 'Tab semantics belong to progressive enhancement'
+for _, attrs in panels:
+    assert 'hidden' not in attrs and attrs.get('role') != 'tabpanel', 'Baseline sections must remain available without JavaScript'
+assert '@@' not in (ROOT / 'index.html').read_text(encoding='utf-8'), 'Unresolved template placeholders'
+stories = profile['stories']
+assert stories, 'Published stories must not disappear'
+assert len({s['url'] for s in stories}) == len(stories), 'Duplicate story URLs'
+for story in stories:
+    for name in ('index.html', 'writing.html'):
+        assert story['url'] in pages[name].links, f'{name}: missing {story["title"]}'
+    if story.get('resource'):
+        assert (ROOT / story['resource'].lstrip('/')).is_file(), 'Missing story companion resource'
+print(f'PASS: progressive enhancement, seven section links, and {len(stories)} published stories')
+
+sitemap = ET.parse(ROOT / 'sitemap.xml')
+locations = [node.text for node in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+assert len(locations) == len(set(locations)), 'Duplicate sitemap URLs'
+indexable = {p.canonicals[0] for p in pages.values() if 'noindex' not in p.meta.get('robots', '').lower()}
+assert indexable <= set(locations), 'Sitemap omits indexable pages: ' + ', '.join(sorted(indexable - set(locations)))
+assert set(locations) <= {p.canonicals[0] for p in pages.values()}, 'Sitemap contains unavailable pages'
+robots = (ROOT / 'robots.txt').read_text(encoding='utf-8')
+assert f'Sitemap: {ORIGIN}/sitemap.xml' in robots, 'robots.txt must point to the sitemap'
+assert 'Disallow: /\n' not in robots, 'robots.txt blocks the whole site'
+feed = ET.parse(ROOT / 'feed.xml')
+assert feed.getroot().tag in ('rss', '{http://www.w3.org/2005/Atom}feed'), 'Expected RSS or Atom feed'
+assert feed.findall('.//item') or feed.findall('.//{http://www.w3.org/2005/Atom}entry'), 'Published feed is empty'
+print('PASS: sitemap, robots.txt and publication feed')

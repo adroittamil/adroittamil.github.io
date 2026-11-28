@@ -1,0 +1,28 @@
+How Tokenization Secures Mobile Payments
+Video transcript
+
+Source: the English captions displayed in the original 59.65-second video.
+The words were extracted from those captions and checked against video frames.
+They were not independently transcribed from the audio. This transcript retains
+the original video's simplified descriptions of token provisioning and payment
+authorization; see the companion web guide for issuer and network responsibilities.
+
+Tokenization makes digital wallets secure. Without it, swiping a traditional
+card leaves your permanent account number vulnerable to theft. But watch what
+happens when you tap your phone to buy a coffee instead.
+
+When you add a card to your digital wallet, your phone doesn't just save your
+real card number. Instead, your bank generates a random, device-specific
+sequence of numbers—a token—and locks it in your phone's secure hardware.
+
+At checkout, your phone beams this token to the payment terminal. But how does
+the merchant charge you if they only receive a random string of numbers?
+
+The merchant passes that token down the line to the payment network. This
+network acts as a secure vault, mapping the token back to your real card number
+to approve the charge.
+
+Because this token is locked exclusively to your specific phone... losing the
+device means the bank can instantly delete that token without canceling your
+physical card. The coffee purchase finishes, but the merchant never actually
+sees your real card number.
