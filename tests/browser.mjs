@@ -35,9 +35,13 @@ try {
       assert(await page.locator('h1').count()===1,path+' has one heading');
     }
     await page.goto(base);
-    await page.route('https://api.github.com/users/adroittamil/repos?**',route=>route.fulfill({json:[{name:'sample-public',owner:{login:'adroittamil'},private:false,language:'Kotlin',description:'Mocked test data',stargazers_count:0,pushed_at:'2026-01-01T00:00:00Z'}]}));
-    await page.locator('#refresh-repos').click();
-    await page.getByRole('link',{name:'sample-public'}).waitFor();
+    assert.equal(await page.locator('#github, #repo-grid, #refresh-repos').count(),0,'No public repository dashboard');
+    assert.equal(await page.locator('#certifications .cert-card').count(),15,'All credentials shown');
+    assert.equal(await page.locator('#certifications .cert-expired').count(),2,'Known expired credentials labeled');
+    await page.locator('#cert-filter').selectOption('AI');
+    assert.equal(await page.locator('#certifications .cert-card:visible').count(),2,'AI filter');
+    await page.locator('#cert-filter').selectOption('all');
+    assert.equal(await page.locator('#certifications .cert-card:visible').count(),15,'Reset filter');
     assert.deepEqual(failures,[]);
     await page.goto(base);
     await page.evaluate(()=>window.scrollTo(0,0));
