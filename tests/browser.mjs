@@ -42,6 +42,13 @@ try {
     assert.equal(await page.locator('#certifications .cert-card:visible').count(),2,'AI filter');
     await page.locator('#cert-filter').selectOption('all');
     assert.equal(await page.locator('#certifications .cert-card:visible').count(),15,'Reset filter');
+    assert.equal(await page.locator('#notes .story-card').count(),2,'Two Medium stories');
+    assert.equal(await page.locator('#notes a[href^="https://medium.com/@adroittamil/"]').count(),2,'Article links');
+    await page.getByRole('link',{name:'Explore visual guide'}).click();
+    assert(page.url().endsWith('wallet-security.html'));
+    assert.equal(await page.locator('.guide-list article').count(),7);
+    await page.getByRole('link',{name:'Knowledge hub'}).click();
+    assert(page.url().includes('index.html#notes'));
     assert.deepEqual(failures,[]);
     await page.goto(base);
     await page.evaluate(()=>window.scrollTo(0,0));
