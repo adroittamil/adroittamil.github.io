@@ -249,5 +249,21 @@
       "expired": null,
       "category": "Java"
     }
+  ],
+  "medium": "https://medium.com/@adroittamil",
+  "stories": [
+    {
+      "title": "Digital Wallet Security and Tokenization",
+      "category": "Digital payments · Security",
+      "url": "https://medium.com/@adroittamil/digital-wallet-security-and-tokenization-4f7bb637f2d5",
+      "description": "Explore the security architecture behind digital wallets and payment tokenization.",
+      "resource": "wallet-security.html"
+    },
+    {
+      "title": "The Hard Truth: Surviving the 40 Career Cliff in Indian IT",
+      "category": "Career · Technology leadership",
+      "url": "https://medium.com/@adroittamil/the-hard-truth-surviving-the-40-career-cliff-in-indian-it-e2d5f5dda58b",
+      "description": "A perspective on navigating mid-career challenges in the Indian IT industry."
+    }
   ]
 }
