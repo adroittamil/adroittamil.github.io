@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Tamilselvan Ramalingam — Published writing</title>
+  <id>https://adroittamil.github.io/writing.html</id>
+  <link href="https://adroittamil.github.io/feed.xml" rel="self" />
+  <link href="https://adroittamil.github.io/writing.html" rel="alternate" />
+  <updated>2026-10-02T00:00:00Z</updated>
+  <author>
+    <name>Tamilselvan Ramalingam</name>
+    <uri>https://adroittamil.github.io/</uri>
+  </author>
+  <entry>
+    <title>Digital Wallet Security and Tokenization</title>
+    <id>https://medium.com/@adroittamil/digital-wallet-security-and-tokenization-4f7bb637f2d5</id>
+    <link href="https://medium.com/@adroittamil/digital-wallet-security-and-tokenization-4f7bb637f2d5" />
+    <updated>2026-10-02T00:00:00Z</updated>
+    <published>2026-10-02T00:00:00Z</published>
+    <summary>Explore the security architecture behind digital wallets and payment tokenization.</summary>
+  </entry>
+  <entry>
+    <title>The Hard Truth: Surviving the “40+” Career Cliff in Indian IT</title>
+    <id>https://medium.com/@adroittamil/the-hard-truth-surviving-the-40-career-cliff-in-indian-it-e2d5f5dda58b</id>
+    <link href="https://medium.com/@adroittamil/the-hard-truth-surviving-the-40-career-cliff-in-indian-it-e2d5f5dda58b" />
+    <updated>2025-12-23T00:00:00Z</updated>
+    <published>2025-12-23T00:00:00Z</published>
+    <summary>A perspective on navigating mid-career challenges in the Indian IT industry.</summary>
+  </entry>
+</feed>

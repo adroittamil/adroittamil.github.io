@@ -22,7 +22,46 @@
         "Match scheduling, polls and scoring workflows",
         "Player statistics and club expense tracking",
         "Role-based administration and player access"
-      ]
+      ],
+      "detail": {
+        "seo_title": "PavilionOps — Cricket Club Management Project",
+        "context": "A cricket club coordinates people, fixtures, match activity and day-to-day expenses. PavilionOps explores bringing those responsibilities into a coherent Android experience, with club administration and player-facing workflows considered together.",
+        "audience": "Cricket club administrators organizing squads and tournaments, and players keeping track of team activity. The project focuses on the shared operational work around the sport.",
+        "focus": [
+          {
+            "title": "Club operations",
+            "body": "Squad and tournament administration form the core of the project scope. The design question is how to keep club information useful across roles without making everyday tasks feel administrative."
+          },
+          {
+            "title": "Match-day workflows",
+            "body": "Scheduling, polls and scoring explore the transition from planning a fixture to recording what happens on the field. Clear states and consistent information matter throughout that journey."
+          },
+          {
+            "title": "Player and club insights",
+            "body": "Player statistics and club expense tracking sit alongside match activity. The aim is to make these related views easier to understand within the same operational context."
+          },
+          {
+            "title": "Role-aware access",
+            "body": "Administrator and player access are distinct parts of the scope. The engineering focus is on defining responsibilities and applying access rules consistently."
+          }
+        ],
+        "stack_intro": "The listed stack brings together Android development, a declarative interface framework and a backend platform.",
+        "stack": [
+          {
+            "name": "Kotlin",
+            "role": "Language focus for the Android application."
+          },
+          {
+            "name": "Jetpack Compose",
+            "role": "Declarative Android interface development."
+          },
+          {
+            "name": "Supabase",
+            "role": "Backend platform in the project stack."
+          }
+        ],
+        "questions": "How should a club move between squad administration and match activity? Which information belongs in a shared club view, and which actions depend on a role? How can scoring, statistics and expense information remain understandable as the club grows? These are the questions shaping the project scope."
+      }
     },
     {
       "name": "SipRhythm",
@@ -39,7 +78,42 @@
         "Hydration-focused daily routines",
         "Accessible mobile interface",
         "Personal wellness experience"
-      ]
+      ],
+      "detail": {
+        "seo_title": "SipRhythm — Android Hydration & Wellness Project",
+        "context": "Small daily routines depend on an experience that feels easy to return to. SipRhythm explores a hydration-focused Android application with attention to approachable screens, clear information and an accessible interaction model.",
+        "audience": "People looking for a focused mobile experience around their personal hydration routines. The project is framed around everyday usability and thoughtful product design.",
+        "focus": [
+          {
+            "title": "Routine-focused experience",
+            "body": "The central product question is how a hydration app can support a daily routine while keeping the experience clear and manageable."
+          },
+          {
+            "title": "Accessible interaction",
+            "body": "Readable content, understandable controls and predictable navigation are part of the project focus, alongside the core wellness experience."
+          },
+          {
+            "title": "Thoughtful Android design",
+            "body": "The exploration brings Android and Kotlin together with Material Design principles to consider a familiar, consistent mobile interface."
+          }
+        ],
+        "stack_intro": "A focused Android stack supports the exploration of a clear, approachable wellness experience.",
+        "stack": [
+          {
+            "name": "Android",
+            "role": "Mobile platform for the project."
+          },
+          {
+            "name": "Kotlin",
+            "role": "Application development language."
+          },
+          {
+            "name": "Material Design",
+            "role": "Interface and interaction design foundation."
+          }
+        ],
+        "questions": "What information is useful at a glance? How can a repeated daily interaction stay simple? How should spacing, language and navigation support people with different accessibility needs? The project explores these product questions without presenting a medical or clinical outcome."
+      }
     },
     {
       "name": "Mobile Framework",
@@ -57,7 +131,46 @@
         "Native mobile UI automation with Espresso and XCUITest",
         "Service virtualization and API contract testing",
         "Visual regression and CI quality gates"
-      ]
+      ],
+      "detail": {
+        "seo_title": "Mobile Test Automation & Quality Architecture",
+        "context": "Mobile quality involves more than checking screens. This framework exploration connects user-journey automation with service boundaries, API contracts and visual checks so that different kinds of failure can be investigated at the appropriate layer.",
+        "audience": "Mobile engineering and quality teams thinking about repeatable feedback, realistic failure scenarios and maintainable automated checks across Android and iOS.",
+        "focus": [
+          {
+            "title": "Native user journeys",
+            "body": "Espresso and XCUITest provide the native UI automation focus. The architectural goal is to exercise meaningful journeys while keeping deterministic business-rule checks close to their underlying code."
+          },
+          {
+            "title": "Service boundaries",
+            "body": "WireMock and service virtualization support controlled backend responses, including error paths that are difficult to reproduce consistently against a live environment."
+          },
+          {
+            "title": "Contracts and integration drift",
+            "body": "API contract testing adds a boundary-focused layer. It helps frame which expectations belong between services rather than repeating every assertion through the mobile UI."
+          },
+          {
+            "title": "Visual quality and delivery",
+            "body": "Visual regression and CI quality gates connect interface changes to delivery feedback. The focus is on choosing checks that are useful enough for engineers to act on."
+          }
+        ],
+        "stack_intro": "The stack separates native interaction, service behavior and visual feedback into complementary concerns.",
+        "stack": [
+          {
+            "name": "Espresso + XCUITest",
+            "role": "Android and iOS user-journey automation."
+          },
+          {
+            "name": "WireMock",
+            "role": "Controlled service responses and failure scenarios."
+          },
+          {
+            "name": "Applitools",
+            "role": "Visual regression in the quality strategy."
+          }
+        ],
+        "questions": "Which failures should be detected before a UI test runs? How can service scenarios stay deterministic? What evidence makes a failing build actionable? This work explores those boundaries rather than relying on one large end-to-end suite for every kind of confidence."
+      }
     },
     {
       "name": "Agentic AI & MCP",
@@ -74,7 +187,46 @@
         "Tool contracts and least-privilege access",
         "Repeatable evaluations and auditable workflows",
         "Human oversight for consequential actions"
-      ]
+      ],
+      "detail": {
+        "seo_title": "Agentic AI & MCP — Engineering Workflow Exploration",
+        "context": "Connecting an AI assistant to tools turns a prompt into an engineering integration. This exploration focuses on the contracts, permissions and feedback needed to make AI-assisted workflows understandable and repeatable.",
+        "audience": "Engineers exploring AI-assisted development and tool integration, particularly where a workflow needs clear boundaries between discovery, proposed changes and consequential actions.",
+        "focus": [
+          {
+            "title": "Explicit tool contracts",
+            "body": "The Model Context Protocol provides the integration focus. Clear inputs and outputs help define what a tool can do and what a successful response means within a workflow."
+          },
+          {
+            "title": "Narrow permissions",
+            "body": "Least-privilege access and separate read/write responsibilities are central design concerns. The scope emphasizes understandable boundaries around a tool’s capabilities."
+          },
+          {
+            "title": "Repeatable evaluation",
+            "body": "Repeatable evaluations and auditable workflows help turn one promising demonstration into something that can be assessed more consistently."
+          },
+          {
+            "title": "Human oversight",
+            "body": "Human review remains part of the design for consequential actions. The goal is a practical collaboration model in which tool use, decisions and results can be inspected."
+          }
+        ],
+        "stack_intro": "The exploration connects protocol-level integration with workflow design and evaluation.",
+        "stack": [
+          {
+            "name": "MCP",
+            "role": "Contracts for connecting assistants and tools."
+          },
+          {
+            "name": "Agentic AI",
+            "role": "Planning and tool-assisted engineering workflows."
+          },
+          {
+            "name": "Automation",
+            "role": "Repeatability, evaluation and operational feedback."
+          }
+        ],
+        "questions": "What does the assistant need to read, and what is it allowed to change? How should a tool failure be surfaced? Which actions need a human decision? These questions guide the workflow design alongside the capabilities of the underlying model."
+      }
     }
   ],
   "skills": [
@@ -257,13 +409,17 @@
       "category": "Digital payments · Security",
       "url": "https://medium.com/@adroittamil/digital-wallet-security-and-tokenization-4f7bb637f2d5",
       "description": "Explore the security architecture behind digital wallets and payment tokenization.",
-      "resource": "wallet-security.html"
+      "resource": "wallet-security.html",
+      "published": "2026-10-02",
+      "reading_minutes": 5
     },
     {
-      "title": "The Hard Truth: Surviving the 40 Career Cliff in Indian IT",
+      "title": "The Hard Truth: Surviving the “40+” Career Cliff in Indian IT",
       "category": "Career · Technology leadership",
       "url": "https://medium.com/@adroittamil/the-hard-truth-surviving-the-40-career-cliff-in-indian-it-e2d5f5dda58b",
-      "description": "A perspective on navigating mid-career challenges in the Indian IT industry."
+      "description": "A perspective on navigating mid-career challenges in the Indian IT industry.",
+      "published": "2025-12-23",
+      "reading_minutes": 3
     }
   ]
 }

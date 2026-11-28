@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+<title id="title">Tamilselvan Ramalingam — Engineering portfolio</title>
+<desc id="description">Mobile architecture · Quality strategy · Engineering leadership. adroittamil.github.io. A light frost and royal blue portfolio sharing card.</desc>
+<defs>
+ <linearGradient id="frost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7F9FF"/><stop offset="1" stop-color="#D4E1FF"/></linearGradient>
+ <linearGradient id="royal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3D69C5"/><stop offset="1" stop-color="#234BA2"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".94"/><stop offset="1" stop-color="#F7FAFF" stop-opacity=".55"/></linearGradient>
+ <clipPath id="canvas"><rect width="1200" height="630"/></clipPath>
+</defs>
+<g clip-path="url(#canvas)">
+ <rect width="1200" height="630" fill="#E9EDFF"/>
+ <rect width="1200" height="630" fill="#E9EDFF"/>
+ <circle cx="1115" cy="40" r="315" fill="#A6BEF1" opacity=".45"/>
+ <circle cx="1115" cy="40" r="242" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity=".8"/>
+ <circle cx="1115" cy="40" r="186" fill="none" stroke="#234BA2" stroke-width="1.5" opacity=".16"/>
+ <rect x="44" y="44" width="1112" height="542" rx="36" fill="#FFFFFF" fill-opacity=".78" stroke="#FFFFFF" stroke-width="2"/>
+ <path d="M1004 44H1120Q1156 44 1156 80V550Q1156 586 1120 586H1004Z" fill="#234BA2"/>
+ <path d="M1005 44V586" stroke="#FFF" stroke-opacity=".45"/>
+ <g fill="none" stroke="#C5D7FF" stroke-width="2" opacity=".6">
+  <rect x="1044" y="99" width="70" height="118" rx="15"/>
+  <path d="M1067 112H1090M1070 202H1087" stroke-linecap="round"/>
+  <rect x="1044" y="256" width="70" height="70" rx="18"/>
+  <path d="M1063 291L1075 303L1097 279" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <rect x="1044" y="365" width="70" height="70" rx="18"/>
+  <path d="M1061 409V393M1079 409V383M1097 409V375" stroke-linecap="round" stroke-width="5"/>
+ </g>
+ <rect x="94" y="93" width="68" height="68" rx="18" fill="#234BA2"/>
+ <text x="128" y="137" text-anchor="middle" fill="#FFF" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" font-weight="700">TR.</text>
+ <text x="184" y="133" fill="#465B80" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="2.1">ENGINEERING PORTFOLIO</text>
+ <g fill="#14254C" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="700" letter-spacing="-2">
+  <text x="94" y="267">Tamilselvan</text>
+  <text x="94" y="345">Ramalingam</text>
+ </g>
+ <g fill="#234BA2" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" font-weight="400">
+  <text x="96" y="421">Mobile architecture · Quality strategy · Engineering leadership</text>
+ </g>
+ <path d="M96 482H948" stroke="#CBD7EF" stroke-width="1.5"/>
+ <text x="96" y="532" fill="#234BA2" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" font-weight="600">adroittamil.github.io</text>
+</g>
+</svg>

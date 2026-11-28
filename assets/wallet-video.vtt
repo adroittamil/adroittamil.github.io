@@ -1,0 +1,252 @@
+WEBVTT
+
+NOTE Captions transcribed from the original video's displayed English captions.
+Cue boundaries sampled at 0.25-second intervals; narration was not independently transcribed.
+
+1
+00:00:00.000 --> 00:00:01.000
+Tokenization
+
+2
+00:00:01.000 --> 00:00:01.750
+makes digital
+
+3
+00:00:01.750 --> 00:00:03.000
+wallets secure.
+
+4
+00:00:03.000 --> 00:00:03.750
+Without it,
+
+5
+00:00:03.750 --> 00:00:04.750
+swiping a traditional
+
+6
+00:00:04.750 --> 00:00:05.500
+card leaves your
+
+7
+00:00:05.500 --> 00:00:06.250
+permanent account
+
+8
+00:00:06.250 --> 00:00:07.000
+number vulnerable
+
+9
+00:00:07.000 --> 00:00:08.000
+to theft.
+
+10
+00:00:08.000 --> 00:00:08.750
+But watch what
+
+11
+00:00:08.750 --> 00:00:09.750
+happens when you tap
+
+12
+00:00:09.750 --> 00:00:10.500
+your phone to buy
+
+13
+00:00:10.500 --> 00:00:12.250
+a coffee instead.
+
+14
+00:00:12.250 --> 00:00:13.000
+When you add a
+
+15
+00:00:13.000 --> 00:00:13.500
+card to your
+
+16
+00:00:13.500 --> 00:00:14.500
+digital wallet,
+
+17
+00:00:14.500 --> 00:00:15.250
+your phone doesn't
+
+18
+00:00:15.250 --> 00:00:15.750
+just save your
+
+19
+00:00:15.750 --> 00:00:17.000
+real card number.
+
+20
+00:00:17.000 --> 00:00:17.500
+Instead,
+
+21
+00:00:17.500 --> 00:00:18.500
+your bank generates
+
+22
+00:00:18.500 --> 00:00:19.250
+a random,
+
+23
+00:00:19.250 --> 00:00:20.250
+device-specific
+
+24
+00:00:20.250 --> 00:00:21.500
+sequence of numbers—
+
+25
+00:00:21.500 --> 00:00:22.250
+a token—
+
+26
+00:00:22.250 --> 00:00:23.250
+and locks it in
+
+27
+00:00:23.250 --> 00:00:23.750
+your phone's
+
+28
+00:00:23.750 --> 00:00:25.000
+secure hardware.
+
+29
+00:00:25.000 --> 00:00:26.000
+At checkout,
+
+30
+00:00:26.000 --> 00:00:26.750
+your phone beams
+
+31
+00:00:26.750 --> 00:00:27.750
+this token to the
+
+32
+00:00:27.750 --> 00:00:29.000
+payment terminal.
+
+33
+00:00:29.000 --> 00:00:29.750
+But how does the
+
+34
+00:00:29.750 --> 00:00:30.500
+merchant charge you
+
+35
+00:00:30.500 --> 00:00:31.500
+if they only receive
+
+36
+00:00:31.500 --> 00:00:32.250
+a random string
+
+37
+00:00:32.250 --> 00:00:33.250
+of numbers?
+
+38
+00:00:33.250 --> 00:00:34.250
+The merchant passes
+
+39
+00:00:34.250 --> 00:00:35.000
+that token down
+
+40
+00:00:35.000 --> 00:00:35.750
+the line to the
+
+41
+00:00:35.750 --> 00:00:37.000
+payment network.
+
+42
+00:00:37.000 --> 00:00:38.000
+This network acts
+
+43
+00:00:38.000 --> 00:00:39.250
+as a secure vault,
+
+44
+00:00:39.250 --> 00:00:40.000
+mapping the token
+
+45
+00:00:40.000 --> 00:00:41.000
+back to your real
+
+46
+00:00:41.000 --> 00:00:41.750
+card number to
+
+47
+00:00:41.750 --> 00:00:43.000
+approve the charge.
+
+48
+00:00:43.000 --> 00:00:44.000
+Because this token
+
+49
+00:00:44.000 --> 00:00:45.250
+is locked exclusively
+
+50
+00:00:45.250 --> 00:00:46.000
+to your specific
+
+51
+00:00:46.000 --> 00:00:46.750
+phone...
+
+52
+00:00:46.750 --> 00:00:47.750
+...losing the device
+
+53
+00:00:47.750 --> 00:00:48.500
+means the bank can
+
+54
+00:00:48.500 --> 00:00:49.250
+instantly delete
+
+55
+00:00:49.250 --> 00:00:50.250
+that token without
+
+56
+00:00:50.250 --> 00:00:51.000
+canceling your
+
+57
+00:00:51.000 --> 00:00:52.250
+physical card.
+
+58
+00:00:52.250 --> 00:00:53.000
+The coffee purchase
+
+59
+00:00:53.000 --> 00:00:53.750
+finishes,
+
+60
+00:00:53.750 --> 00:00:54.750
+but the merchant never
+
+61
+00:00:54.750 --> 00:00:55.500
+actually sees your
+
+62
+00:00:55.500 --> 00:00:56.750
+real card number.

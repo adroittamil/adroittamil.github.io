@@ -6,35 +6,52 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: portfolio-quality-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate static pages
+          cache: npm
+      - name: Validate generated site and deployment parity
         run: |
-          python3 -m py_compile build.py
-          python3 tests/check_site.py
+          python3 -m py_compile build.py tests/check_site.py
           python3 build.py
           python3 tests/check_site.py
-          node --check assets/app.js
-      - name: Install browser test tooling
+          git diff --exit-code -- '*.html' sitemap.xml robots.txt feed.xml assets/ data/
+          untracked_outputs="$(git ls-files --others --exclude-standard -- '*.html' sitemap.xml robots.txt feed.xml assets/ data/)"
+          if [ -n "$untracked_outputs" ]; then
+            echo "Generated output is missing from the repository:"
+            echo "$untracked_outputs"
+            exit 1
+          fi
+          for script in assets/*.js tests/browser.mjs; do node --check "$script"; done
+      - name: Install pinned browser test tooling
         run: |
-          npm install --no-save playwright
+          npm ci --ignore-scripts
           npx playwright install --with-deps chromium
-      - name: Test mobile and desktop
+      - name: Test navigation, mobile layouts and accessibility
         run: |
           python3 -m http.server 8000 > /tmp/portfolio-server.log 2>&1 &
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          node tests/browser.mjs
-      - name: Save visual snapshots
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/ >/dev/null
+          npm run test:browser
+      - name: Save screenshots and accessibility reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portfolio-browser-snapshots
+          name: portfolio-quality-reports
           path: test-artifacts/
           if-no-files-found: ignore
+          retention-days: 14
