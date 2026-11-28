@@ -244,6 +244,11 @@ html[data-theme="dark"] .filter[aria-pressed="true"] { background: #a9c8ff; colo
   .personal-card .bay { height: auto; min-height: 0; aspect-ratio: 16/10; }
   .personal-card > div { padding: 16px 10px; }
 }
+@media (max-width: 400px) {
+  html { scroll-padding-top: 180px; }
+  .tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .panel { scroll-margin-top: 180px; }
+}
 @supports not (backdrop-filter: blur(1px)) {
   .glass { background: #f3f7ff; }
   html[data-theme="dark"] .glass { background: #14223c; }
