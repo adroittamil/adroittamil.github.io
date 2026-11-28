@@ -27,3 +27,6 @@ Licenses and certifications are maintained in `data/profile.json` and rendered o
 
 ## Published stories
 Medium links are configured in `data/profile.json`. The static `wallet-security.html` guide summarizes the supplied digital wallet presentation. Original presentation and video files are not currently hosted.
+
+## Frost & Royal Glass dashboard
+Seven tab panels, light-first Royal Blue palette and optional dark theme. Run `python3 build.py` to generate the static homepage from `templates/dashboard.html` and `data/profile.json`. The original two supplied Medium publications are preserved; the full archive and binary media are not yet hosted. No repository dashboard.
