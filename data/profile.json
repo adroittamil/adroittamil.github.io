@@ -143,10 +143,111 @@
     "portrait": "assets/portrait.webp",
     "travel": "assets/travel.webp"
   },
-  "publicRepositories": [
-    "android-comprehensive",
-    "android-app-development-with-kotlin",
-    "KarateWebServicesTestingProject",
-    "gherkin-lint"
+  "certifications": [
+    {
+      "name": "Certificate of completion: Claude code 101",
+      "issuer": "Anthropic",
+      "issued": "May 2026",
+      "expired": null,
+      "category": "AI"
+    },
+    {
+      "name": "Claude 101",
+      "issuer": "Anthropic Education",
+      "issued": null,
+      "expired": null,
+      "category": "AI"
+    },
+    {
+      "name": "Amazon Web Services Cloud Practitioner",
+      "issuer": "Amazon Web Services (AWS)",
+      "issued": "May 2023",
+      "expired": "May 2026",
+      "category": "Cloud"
+    },
+    {
+      "name": "Amazon Web Services Solutions Architect - Associate",
+      "issuer": "Amazon Web Services (AWS)",
+      "issued": "Aug 2018",
+      "expired": "Aug 2021",
+      "category": "Cloud"
+    },
+    {
+      "name": "Oracle Certified Professional: Java SE 11 Developer",
+      "issuer": "Oracle",
+      "issued": "Apr 2021",
+      "expired": null,
+      "category": "Java"
+    },
+    {
+      "name": "Splunk Core Certified User",
+      "issuer": "Splunk",
+      "issued": "Apr 2021",
+      "expired": null,
+      "category": "Observability"
+    },
+    {
+      "name": "Docker Certified Associate",
+      "issuer": "Linux Academy",
+      "issued": "Feb 2021",
+      "expired": null,
+      "category": "DevOps"
+    },
+    {
+      "name": "AWS Certified Developer- Associate Level",
+      "issuer": "Linux Academy",
+      "issued": "Feb 2021",
+      "expired": null,
+      "category": "Cloud"
+    },
+    {
+      "name": "Devops Essentials",
+      "issuer": "Linux Academy",
+      "issued": "Jan 2021",
+      "expired": null,
+      "category": "DevOps"
+    },
+    {
+      "name": "Jenkins Pipelines",
+      "issuer": "Linux Academy",
+      "issued": "Dec 2020",
+      "expired": null,
+      "category": "DevOps"
+    },
+    {
+      "name": "CP100A: Google Cloud Platform Fundamentals",
+      "issuer": "ROI Training",
+      "issued": "Nov 2015",
+      "expired": null,
+      "category": "Cloud"
+    },
+    {
+      "name": "IBM Websphere MQ Solution Designer 7.0",
+      "issuer": "IBM",
+      "issued": "Jul 2012",
+      "expired": null,
+      "category": "Middleware"
+    },
+    {
+      "name": "IBM Websphere MQ Administrator 7.0",
+      "issuer": "IBM",
+      "issued": "Mar 2012",
+      "expired": null,
+      "category": "Middleware"
+    },
+    {
+      "name": "IBM Websphere Application Server Network Deployment V7.0, Core Administrator",
+      "issuer": "IBM",
+      "issued": "Aug 2011",
+      "expired": null,
+      "category": "Middleware"
+    },
+    {
+      "name": "Sun Certified Java Programmer",
+      "issuer": "Sun Microsystems",
+      "issued": "Oct 2010",
+      "expired": null,
+      "category": "Java"
+    }
   ]
 }
