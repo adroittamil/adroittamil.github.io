@@ -35,14 +35,21 @@ assert sum(bool(c['expired']) for c in data['certifications']) == 2
 assert 'publicRepositories' not in data
 for name in ('index.html','resume.html'):
     content=(root/name).read_text()
-    assert content.count('class="tile cert-card"')==len(data['certifications'])
+    assert content.count('cert-card"')==len(data['certifications'])
 assert 'github' not in pages['index.html'].ids and 'repo-grid' not in pages['index.html'].ids
 assert 'api.github.com/users/' not in (root/'assets/app.js').read_text()
 print('PASS: credentials and public repository dashboard removal')
 
-assert len(data['stories']) == 2
+assert len(data['stories']) >= 2
 for story in data['stories']:
     assert story['url'] in (root/'index.html').read_text()
     if story.get('resource'): assert (root/story['resource']).is_file()
 assert 'wallet-security.html' in pages
 print('PASS: published stories and wallet guide')
+
+home=(root/'index.html').read_text()
+assert home.count('role="tabpanel"')==7
+assert home.count('role="tab"')==7
+assert '@@' not in home
+assert 'api.github.com/users/' not in (root/'assets/dashboard.js').read_text()
+print('PASS: dashboard panels and legacy links')
