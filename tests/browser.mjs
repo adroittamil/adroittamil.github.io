@@ -5,7 +5,8 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const profile = JSON.parse(await readFile(new URL('data/profile.json', root), 'utf8'));
-const files = (await readdir(root)).filter(name => name.endsWith('.html')).sort();
+const verificationFiles = new Set(['google8442042a9c7b67bb.html']);
+const files = (await readdir(root)).filter(name => name.endsWith('.html') && !verificationFiles.has(name)).sort();
 const sections = ['overview', 'projects', 'medium', 'certifications', 'expertise', 'resume', 'contact'];
 const base = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000/');
 const artifacts = new URL('test-artifacts/', root);

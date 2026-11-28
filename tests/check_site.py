@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://adroittamil.github.io'
 PANEL_IDS = ('overview', 'projects', 'medium', 'certifications', 'expertise', 'resume', 'contact')
+VERIFICATION_FILES = {
+    'google8442042a9c7b67bb.html': b'google-site-verification: google8442042a9c7b67bb.html',
+}
 
 
 class Page(HTMLParser):
@@ -75,8 +78,13 @@ class Page(HTMLParser):
         return [(tag, a) for tag, a in self.elements if name in a.get('class', '').split()]
 
 
+for name, expected in VERIFICATION_FILES.items():
+    assert (ROOT / name).read_bytes() == expected, f'{name}: Google verification file must remain unchanged'
+
 pages = {}
 for path in sorted(ROOT.glob('*.html')):
+    if path.name in VERIFICATION_FILES:
+        continue  # Provider verification files are not portfolio documents.
     page = Page(path.name)
     page.feed(path.read_text(encoding='utf-8'))
     page.close()
