@@ -20,4 +20,4 @@ function setTheme(t){root.dataset.theme=t;themeBtn.textContent=t==='dark'?'☀':
 try{setTheme(localStorage.getItem('portfolio-theme')==='dark'?'dark':'light');}catch(_){setTheme('light');}
 themeBtn.addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('portfolio-theme',t)}catch(_){}});
 document.querySelector('#filters').addEventListener('click',event=>{const b=event.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const cards=[...document.querySelectorAll('.cert')];let n=0;cards.forEach(c=>{c.hidden=b.dataset.filter!=='All'&&c.dataset.category!==b.dataset.filter;if(!c.hidden)n++});document.querySelector('#credential-count').textContent=n+' of '+cards.length+' earned credentials';});
-document.querySelector('#print').addEventListener('click',()=>location.assign('resume.html'));
+
