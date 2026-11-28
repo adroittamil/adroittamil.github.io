@@ -1,0 +1,117 @@
+{
+  "name": "Tamilselvan Ramalingam",
+  "headline": "Engineering delivery lead · Mobile & QA architect",
+  "summary": "Engineering leader focused on scalable mobile architecture, reliable software delivery, intelligent test automation and practical developer experience.",
+  "experience": "19+",
+  "github": "https://github.com/adroittamil",
+  "linkedin": "https://www.linkedin.com/in/adroittamil/",
+  "projects": [
+    {
+      "name": "PavilionOps",
+      "tag": "Android · Sports technology",
+      "icon": "🏏",
+      "description": "A cricket club management project exploring squad management, tournament operations, scoring, player statistics and club finances.",
+      "technologies": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Supabase"
+      ]
+    },
+    {
+      "name": "SipRhythm",
+      "tag": "Android · Wellness",
+      "icon": "◈",
+      "description": "A personal wellness and hydration application project focused on accessible daily routines and thoughtful mobile experiences.",
+      "technologies": [
+        "Android",
+        "Kotlin",
+        "Material Design"
+      ]
+    },
+    {
+      "name": "Mobile Framework",
+      "tag": "Engineering · Quality",
+      "icon": "⌘",
+      "description": "Mobile automation architecture combining native UI automation, service virtualization, API contracts and visual regression.",
+      "technologies": [
+        "XCUITest",
+        "Espresso",
+        "WireMock",
+        "Applitools"
+      ]
+    },
+    {
+      "name": "Agentic AI & MCP",
+      "tag": "Research · Developer tools",
+      "icon": "✳",
+      "description": "Exploring AI-assisted engineering workflows, tool integration and reliable automation using the Model Context Protocol.",
+      "technologies": [
+        "MCP",
+        "Agentic AI",
+        "Automation"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Mobile engineering",
+      "items": [
+        "Android",
+        "Kotlin",
+        "Jetpack Compose",
+        "Swift",
+        "iOS"
+      ]
+    },
+    {
+      "name": "Quality architecture",
+      "items": [
+        "Espresso",
+        "XCUITest",
+        "Appium",
+        "WireMock",
+        "Contract testing",
+        "Applitools"
+      ]
+    },
+    {
+      "name": "Delivery & reliability",
+      "items": [
+        "CI/CD",
+        "GitHub Actions",
+        "Jenkins",
+        "Gradle",
+        "Docker",
+        "Observability"
+      ]
+    },
+    {
+      "name": "Backend & innovation",
+      "items": [
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "Supabase",
+        "Agentic AI",
+        "MCP"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "title": "Design mobile tests around boundaries",
+      "category": "Quality architecture",
+      "body": "Keep UI tests focused on user journeys and move deterministic business rules into unit tests. Use service virtualization to reproduce error paths, contract tests to detect integration drift, and visual checks where layout matters."
+    },
+    {
+      "title": "Build offline-first mobile experiences",
+      "category": "Android architecture",
+      "body": "Define repository interfaces independently of their storage implementation. A local source can serve the UI while a remote source synchronizes changes, with explicit conflict handling and clear user feedback."
+    },
+    {
+      "title": "Treat AI tools as engineering integrations",
+      "category": "AI & MCP",
+      "body": "Start with narrow permissions, explicit tool contracts, audit logs and repeatable evaluation. Separate read-only discovery from write operations and keep humans in control of consequential changes."
+    }
+  ]
+}
