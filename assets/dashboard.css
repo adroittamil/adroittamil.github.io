@@ -85,7 +85,7 @@ html[data-theme="dark"] .tab[aria-selected="true"] { background: #a9c8ff; color:
 .overview-grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 14px; }
 .personal-card { grid-row: span 2; padding: 10px; }
 .personal-card > div { padding: 18px 12px 12px; }
-.bay { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; }
+.bay { width: 100%; height: auto; object-fit: contain; border-radius: 12px; }
 .feature-card { display: flex; flex-direction: column; }
 .feature-card .text-link { margin-top: auto; padding-top: 8px; }
 .royal-card { background: linear-gradient(135deg,#315ebf,#234ba2); color: #fff; border-color: #234ba2; }
@@ -216,9 +216,8 @@ html[data-theme="dark"] .filter[aria-pressed="true"] { background: #a9c8ff; colo
   .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .metric strong { font-size: 2rem; }
   .grid, .overview-grid, .cert-grid, .context-layout, .media-layout, .guide-list { grid-template-columns: 1fr; }
-  .personal-card { grid-column: auto; grid-template-columns: 120px minmax(0,1fr); }
-  .personal-card > div { padding: 10px 10px 10px 14px; }
-  .personal-card .bay { height: 100%; min-height: 180px; object-position: center; }
+  .personal-card { grid-column: auto; grid-template-columns: 1fr; }
+  .personal-card > div { padding: 16px 10px; }
   .mini { padding: 18px; }
   .personal-card { padding: 8px; }
   .resource-banner { grid-template-columns: 1fr; gap: 14px; }
@@ -240,9 +239,6 @@ html[data-theme="dark"] .filter[aria-pressed="true"] { background: #a9c8ff; colo
   .hero-copy, .hero-actions { grid-column: 1; }
   .portrait { width: 70px; height: 70px; }
   .hero-actions { grid-template-columns: 1fr; }
-  .personal-card { grid-template-columns: 1fr; }
-  .personal-card .bay { height: auto; min-height: 0; aspect-ratio: 16/10; }
-  .personal-card > div { padding: 16px 10px; }
 }
 @media (max-width: 400px) {
   html { scroll-padding-top: 180px; }
