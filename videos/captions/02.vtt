@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Pikachu: Is a hardware key stronger than a synced passkey?
+
+2
+00:00:04.000 --> 00:00:09.000
+Lucario: Both resist phishing. Synced passkeys improve availability across devices.
+
+3
+00:00:09.000 --> 00:00:13.000
+Lucario: A hardware key can keep its private key non-exportable.
+
+4
+00:00:13.000 --> 00:00:15.000
+Pikachu: Just touch it?
+
+5
+00:00:15.000 --> 00:00:22.000
+Lucario: Require a PIN or supported biometric for user verification. A basic touch only confirms presence.
+
+6
+00:00:22.000 --> 00:00:30.000
+Lucario: NIST AAL3 requires non-exportable keys and every other control; synced passkeys cannot qualify.

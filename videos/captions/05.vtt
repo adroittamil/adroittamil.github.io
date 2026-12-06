@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Pikachu: I lost my phone. What if I lose my security key?
+
+2
+00:00:05.000 --> 00:00:11.000
+Lucario: Register an independent backup credential before trouble, and store it separately.
+
+3
+00:00:11.000 --> 00:00:14.000
+Pikachu: Then I can ignore the missing one?
+
+4
+00:00:14.000 --> 00:00:21.000
+Lucario: No. Revoke affected credentials at the service, remove the lost device, and end affected sessions.
+
+5
+00:00:21.000 --> 00:00:26.000
+Lucario: Use the service's verified recovery process; recovery must preserve security controls.
+
+6
+00:00:26.000 --> 00:00:30.000
+Pikachu: Prepare a backup. Report losses. Recover safely.

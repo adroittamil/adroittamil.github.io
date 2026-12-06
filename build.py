@@ -21,6 +21,7 @@ ICONS = {
     "overview": '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     "projects": '<path d="m8 5-6 7 6 7m8-14 6 7-6 7m-3-16-2 18"/>',
     "medium": '<path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1Zm0 0v15"/>',
+    "learn-financial-security": '<path d="m12 2 8 3v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5l8-3Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/>',
     "certifications": '<circle cx="12" cy="8" r="5"/><path d="m8 12-1 10 5-3 5 3-1-10"/>',
     "expertise": '<path d="m12 2 10 5-10 5L2 7l10-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/>',
     "resume": '<path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8m-8 4h8"/>',
@@ -192,7 +193,7 @@ def cta(title="Have a related engineering question?", message="Let's connect on 
 
 
 def build_home():
-    labels = [("overview", "Overview"), ("projects", "Projects"), ("medium", "Medium"), ("certifications", "Credentials"), ("expertise", "Expertise"), ("resume", "Résumé"), ("contact", "Contact")]
+    labels = [("overview", "Overview"), ("projects", "Projects"), ("medium", "Medium"), ("learn-financial-security", "Learn Financial Security"), ("certifications", "Credentials"), ("expertise", "Expertise"), ("resume", "Résumé"), ("contact", "Contact")]
     filters = ["All", "AI", "Cloud", "Java", "DevOps", "Observability", "Middleware"]
     values = {
         "HEAD": metadata(NAME + " | Mobile Architecture & Engineering Leadership", "Explore Tamilselvan Ramalingam’s mobile engineering projects, quality architecture, AI workflows, 15 earned credentials and published technology writing.", "/", "ProfilePage", {"@id": BASE + "/#person"}),
@@ -341,5 +342,7 @@ if __name__ == "__main__":
     build_resume()
     build_wallet()
     build_misc()
+    # The learning guide is maintained as a standalone HTML page.
+    PAGES.append("/learn-financial-security.html")
     build_discovery()
     print(f"Built {len(PAGES)} indexable pages, a 404 page, sitemap and article feed.")

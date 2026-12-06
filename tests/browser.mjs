@@ -7,7 +7,7 @@ const root = new URL('../', import.meta.url);
 const profile = JSON.parse(await readFile(new URL('data/profile.json', root), 'utf8'));
 const verificationFiles = new Set(['google8442042a9c7b67bb.html']);
 const files = (await readdir(root)).filter(name => name.endsWith('.html') && !verificationFiles.has(name)).sort();
-const sections = ['overview', 'projects', 'medium', 'certifications', 'expertise', 'resume', 'contact'];
+const sections = ['overview', 'projects', 'medium', 'learn-financial-security', 'certifications', 'expertise', 'resume', 'contact'];
 const base = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000/');
 const artifacts = new URL('test-artifacts/', root);
 await mkdir(artifacts, { recursive: true });
@@ -99,6 +99,14 @@ try {
       await select(page, id);
       await noOverflow(page, `${width}px ${id}`);
     }
+
+    await page.goto(new URL('#learn-financial-security', base).href);
+    await panel(page, 'learn-financial-security');
+    await page.getByRole('link', { name: 'Open the video guide' }).click();
+    await page.waitForURL(new URL('learn-financial-security.html', base).href);
+    assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Learn Financial Security');
+    await page.goBack();
+    await panel(page, 'learn-financial-security');
 
     // Keyboard focus, wraparound, Home/End, and native vertical scrolling.
     await select(page, 'overview');

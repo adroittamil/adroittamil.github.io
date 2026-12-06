@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Pikachu: My payment timed out. Did it fail?
+
+2
+00:00:04.000 --> 00:00:09.000
+Lucario: We don't know yet. A missing response does not prove failure.
+
+3
+00:00:09.000 --> 00:00:12.000
+Pikachu: Should the screen say pending?
+
+4
+00:00:12.000 --> 00:00:19.000
+Lucario: Show checking until the provider confirms processing. Retrieve the original payment and verify webhook signatures.
+
+5
+00:00:19.000 --> 00:00:21.000
+Pikachu: And charge again?
+
+6
+00:00:21.000 --> 00:00:30.000
+Lucario: First reconcile the original result with your order. Confirm success before fulfillment; don't create a fresh charge blindly.

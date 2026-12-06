@@ -2,13 +2,14 @@
 from collections import Counter
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://adroittamil.github.io'
-PANEL_IDS = ('overview', 'projects', 'medium', 'certifications', 'expertise', 'resume', 'contact')
+PANEL_IDS = ('overview', 'projects', 'medium', 'learn-financial-security', 'certifications', 'expertise', 'resume', 'contact')
 VERIFICATION_FILES = {
     'google8442042a9c7b67bb.html': b'google-site-verification: google8442042a9c7b67bb.html',
 }
@@ -24,6 +25,8 @@ class Page(HTMLParser):
         self.counts = Counter()
         self.meta = {}
         self.canonicals = []
+        self.videos = []
+        self._active_video = None
         self.title = ''
         self.structured_data = []
         self._in_title = False
@@ -47,8 +50,15 @@ class Page(HTMLParser):
         if tag == 'img':
             assert 'alt' in a, f'{self.name}: image needs an alt attribute'
         if tag == 'video':
+            self._active_video = {'attrs': a, 'sources': [a['src']] if a.get('src') else [], 'tracks': []}
+            self.videos.append(self._active_video)
             assert a.get('preload') == 'none', f'{self.name}: defer optional video downloads'
             assert 'autoplay' not in a, f'{self.name}: unexpected video autoplay'
+        if self._active_video is not None:
+            if tag == 'source' and a.get('src'):
+                self._active_video['sources'].append(a['src'])
+            if tag == 'track':
+                self._active_video['tracks'].append(a)
         if tag == 'meta':
             key = a.get('name') or a.get('property')
             if key:
@@ -68,6 +78,8 @@ class Page(HTMLParser):
             self._json_buffer += data
 
     def handle_endtag(self, tag):
+        if tag == 'video':
+            self._active_video = None
         if tag == 'title':
             self._in_title = False
         if tag == 'script' and self._json_buffer is not None:
@@ -155,9 +167,9 @@ print(f'PASS: {len(certifications)} credentials, {expired_count} historical expi
 
 home = pages['index.html']
 panels = [(tag, a) for tag, a in home.elements if 'data-panel' in a]
-assert {a['id'] for _, a in panels} == set(PANEL_IDS) and len(panels) == len(PANEL_IDS), 'Expected seven static content panels'
+assert {a['id'] for _, a in panels} == set(PANEL_IDS) and len(panels) == len(PANEL_IDS), f'Expected {len(PANEL_IDS)} static content panels'
 tabs = [(tag, a) for tag, a in home.elements if 'data-tab' in a]
-assert len(tabs) == len(PANEL_IDS), 'Expected seven section links'
+assert len(tabs) == len(PANEL_IDS), f'Expected {len(PANEL_IDS)} section links'
 for tag, attrs in tabs:
     assert tag == 'a' and attrs.get('href') == '#' + attrs.get('data-tab', ''), 'Section navigation must use real links'
     assert attrs.get('tabindex', '0') != '-1', 'Baseline navigation must be keyboard accessible without JavaScript'
@@ -173,7 +185,59 @@ for story in stories:
         assert story['url'] in pages[name].links, f'{name}: missing {story["title"]}'
     if story.get('resource'):
         assert (ROOT / story['resource'].lstrip('/')).is_file(), 'Missing story companion resource'
-print(f'PASS: progressive enhancement, seven section links, and {len(stories)} published stories')
+print(f'PASS: progressive enhancement, {len(PANEL_IDS)} section links, and {len(stories)} published stories')
+
+def hosted_asset(href):
+    url = urlsplit(urljoin(ORIGIN + '/learn-financial-security.html', href))
+    assert (url.scheme, url.netloc) == ('https', urlsplit(ORIGIN).netloc), f'Guide media must be hosted on the portfolio: {href}'
+    path = (ROOT / unquote(url.path).lstrip('/')).resolve()
+    assert path.is_relative_to(ROOT) and path.is_file() and path.stat().st_size, f'Missing or empty guide asset: {href}'
+    return path
+
+
+def validate_english_captions(path):
+    caption_text = path.read_text(encoding='utf-8-sig')
+    assert caption_text.startswith('WEBVTT\n'), f'{path.name}: missing WebVTT header'
+    timestamps = r'(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})'
+    def milliseconds(parts):
+        hours, minutes, seconds, fraction = map(int, (part or '0' for part in parts))
+        return ((hours * 60 + minutes) * 60 + seconds) * 1000 + fraction
+    cue_count = 0
+    for block in re.split(r'\n\s*\n', caption_text.strip()):
+        lines = block.splitlines()
+        for index, line in enumerate(lines):
+            if ' --> ' in line:
+                match = re.fullmatch(timestamps + r' --> ' + timestamps + r'(?:\s+.*)?', line)
+                assert match, f'{path.name}: invalid cue timestamps'
+                start, end = milliseconds(match.groups()[:4]), milliseconds(match.groups()[4:])
+                assert start < end and any(lines[index + 1:]), f'{path.name}: invalid or empty cue'
+                cue_count += 1
+    assert cue_count, f'{path.name}: caption track has no timed dialogue'
+
+
+guide = pages['learn-financial-security.html']
+assert len(guide.videos) == 8, 'Expected eight video players on the financial security guide'
+assert not {'delivery', 'next', 'style'} & guide.ids, 'Public lessons must omit private production notes and future episode concepts'
+media_paths = set()
+caption_paths = set()
+for video in guide.videos:
+    attrs = video['attrs']
+    label_ids = attrs.get('aria-labelledby', '').split()
+    assert attrs.get('aria-label', '').strip() or (label_ids and set(label_ids) <= guide.ids), 'A lesson player lacks an accessible label'
+    assert 'controls' in attrs and 'playsinline' in attrs, 'Lesson needs native controls and inline mobile playback'
+    assert attrs.get('poster'), 'Missing lesson poster'
+    hosted_asset(attrs['poster'])
+    sources = [hosted_asset(url) for url in video['sources']]
+    mp4 = next((path for path in sources if path.suffix.lower() == '.mp4'), None)
+    assert mp4 is not None, 'Lesson needs a hosted MP4'
+    media_paths.add(mp4)
+    track = next((t for t in video['tracks'] if t.get('kind') == 'captions' and t.get('srclang', '').lower().split('-')[0] == 'en'), None)
+    assert track and track.get('src'), f'{mp4.name}: English captions required'
+    caption_path = hosted_asset(track['src'])
+    validate_english_captions(caption_path)
+    caption_paths.add(caption_path)
+assert len(media_paths) == len(caption_paths) == 8, 'Each lesson needs its own video and caption file'
+print('PASS: eight hosted lessons with controls, accessible labels, posters and timed English captions')
 
 sitemap = ET.parse(ROOT / 'sitemap.xml')
 locations = [node.text for node in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]

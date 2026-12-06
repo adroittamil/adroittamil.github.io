@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Pikachu: My passkey signed me in. Did I approve that payment?
+
+2
+00:00:05.000 --> 00:00:11.000
+Lucario: No. Approval must identify the amount and recipient, with server-side authorization.
+
+3
+00:00:11.000 --> 00:00:14.000
+Pikachu: Can authentication help bind those details?
+
+4
+00:00:14.000 --> 00:00:21.000
+Lucario: Secure Payment Confirmation extends WebAuthn for payment confirmation, but its specification is still evolving.
+
+5
+00:00:21.000 --> 00:00:26.000
+Lucario: Check browser support and validate the signed details.
+
+6
+00:00:26.000 --> 00:00:30.000
+Pikachu: So login and payment approval are different decisions.

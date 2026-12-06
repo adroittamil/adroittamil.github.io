@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Pikachu: I'm sending fifty dollars. What if only the debit succeeds?
+
+2
+00:00:05.000 --> 00:00:10.000
+Lucario: Inside one database, group debit and credit in one transaction.
+
+3
+00:00:10.000 --> 00:00:13.000
+Pikachu: And if the credit fails?
+
+4
+00:00:13.000 --> 00:00:20.000
+Lucario: Roll back the whole transaction. Commit only after both updates and validations succeed.
+
+5
+00:00:20.000 --> 00:00:23.000
+Pikachu: Does that cover separate payment services?
+
+6
+00:00:23.000 --> 00:00:30.000
+Lucario: No. Local atomicity stops at that database. Distributed workflows need their own coordination and recovery.

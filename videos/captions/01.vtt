@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Pikachu: My password has an SMS code. Is that enough?
+
+2
+00:00:04.000 --> 00:00:09.000
+Lucario: It helps, but SMS and authenticator codes can still be phished.
+
+3
+00:00:09.000 --> 00:00:12.000
+Pikachu: What about push notifications with number matching?
+
+4
+00:00:12.000 --> 00:00:17.000
+Lucario: They reduce push fatigue, but remain phishable.
+
+5
+00:00:17.000 --> 00:00:25.000
+Lucario: Synced passkeys use cryptographic proof bound to the real service, so fake sites cannot reuse it.
+
+6
+00:00:25.000 --> 00:00:30.000
+Pikachu: Then I protect my devices and account recovery, too!

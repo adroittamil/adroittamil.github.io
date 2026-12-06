@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Pikachu: The payment timed out. Should I tap Pay again?
+
+2
+00:00:04.000 --> 00:00:10.000
+Lucario: Retry the same operation with the same idempotency key and unchanged parameters.
+
+3
+00:00:10.000 --> 00:00:13.000
+Pikachu: Will that stop a duplicate charge?
+
+4
+00:00:13.000 --> 00:00:19.000
+Lucario: When the provider supports idempotency, within its documented retry window.
+
+5
+00:00:19.000 --> 00:00:22.000
+Pikachu: So a fresh key is dangerous?
+
+6
+00:00:22.000 --> 00:00:30.000
+Lucario: It can start another payment. Keep one stable key per intended operation, and reconcile uncertain outcomes.

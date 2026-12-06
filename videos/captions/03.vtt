@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Pikachu: Are smart cards more secure than FIDO2?
+
+2
+00:00:04.000 --> 00:00:10.000
+Lucario: Properly configured, both resist phishing. PIV smart cards use certificates; FIDO2 uses service-bound credentials.
+
+3
+00:00:10.000 --> 00:00:13.000
+Pikachu: Which should our company choose?
+
+4
+00:00:13.000 --> 00:00:20.000
+Lucario: Compare protected key storage, PIN verification, compatibility, and credential lifecycle controls.
+
+5
+00:00:20.000 --> 00:00:26.000
+Lucario: PIV fits managed enterprise infrastructure; FIDO2 fits many modern sign-in flows.
+
+6
+00:00:26.000 --> 00:00:30.000
+Lucario: Neither wins just by being newer. Validate the whole deployment.
