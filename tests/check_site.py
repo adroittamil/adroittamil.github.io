@@ -9,7 +9,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://adroittamil.github.io'
-PANEL_IDS = ('overview', 'projects', 'medium', 'learn-financial-security', 'certifications', 'expertise', 'resume', 'contact')
+CHAPTER_PAGES = ('overview.html', 'projects.html', 'writing.html', 'learn-financial-security.html',
+                 'credentials.html', 'expertise.html', 'resume.html', 'contact.html')
 VERIFICATION_FILES = {
     'google8442042a9c7b67bb.html': b'google-site-verification: google8442042a9c7b67bb.html',
 }
@@ -31,10 +32,17 @@ class Page(HTMLParser):
         self.structured_data = []
         self._in_title = False
         self._json_buffer = None
+        self.cover_text = []
+        self.cover_elements = []
+        self._cover_sections = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.elements.append((tag, a))
+        if tag == 'section' and (self._cover_sections or 'title-leaf' in a.get('class', '').split()):
+            self._cover_sections += 1
+        if self._cover_sections:
+            self.cover_elements.append((tag, a))
         self.counts[tag] += 1
         if 'id' in a:
             assert a['id'] not in self.ids, f'{self.name}: duplicate ID {a["id"]}'
@@ -72,12 +80,16 @@ class Page(HTMLParser):
             self._json_buffer = ''
 
     def handle_data(self, data):
+        if self._cover_sections:
+            self.cover_text.append(data)
         if self._in_title:
             self.title += data
         if self._json_buffer is not None:
             self._json_buffer += data
 
     def handle_endtag(self, tag):
+        if tag == 'section' and self._cover_sections:
+            self._cover_sections -= 1
         if tag == 'video':
             self._active_video = None
         if tag == 'title':
@@ -156,7 +168,7 @@ for image in profile['photos'].values():
 certifications = profile['certifications']
 assert certifications and len({c['name'] for c in certifications}) == len(certifications), 'Credentials must be nonempty and distinct'
 expired_count = sum(bool(c.get('expired')) for c in certifications)
-for name in ('index.html', 'resume.html'):
+for name in ('credentials.html', 'resume.html'):
     assert len(pages[name].with_class('cert-card')) == len(certifications), f'{name}: missing credential cards'
     assert len(pages[name].with_class('cert-expired')) == expired_count, f'{name}: incorrect historical expiration count'
 assert 'publicRepositories' not in profile
@@ -166,26 +178,43 @@ for script in (ROOT / 'assets').glob('*.js'):
 print(f'PASS: {len(certifications)} credentials, {expired_count} historical expirations, and repository-dashboard removal')
 
 home = pages['index.html']
-panels = [(tag, a) for tag, a in home.elements if 'data-panel' in a]
-assert {a['id'] for _, a in panels} == set(PANEL_IDS) and len(panels) == len(PANEL_IDS), f'Expected {len(PANEL_IDS)} static content panels'
-tabs = [(tag, a) for tag, a in home.elements if 'data-tab' in a]
-assert len(tabs) == len(PANEL_IDS), f'Expected {len(PANEL_IDS)} section links'
-for tag, attrs in tabs:
-    assert tag == 'a' and attrs.get('href') == '#' + attrs.get('data-tab', ''), 'Section navigation must use real links'
-    assert attrs.get('tabindex', '0') != '-1', 'Baseline navigation must be keyboard accessible without JavaScript'
-    assert attrs.get('role') != 'tab', 'Tab semantics belong to progressive enhancement'
-for _, attrs in panels:
-    assert 'hidden' not in attrs and attrs.get('role') != 'tabpanel', 'Baseline sections must remain available without JavaScript'
-assert '@@' not in (ROOT / 'index.html').read_text(encoding='utf-8'), 'Unresolved template placeholders'
+cover_copy = (
+    'Mobile engineering · Quality · Delivery',
+    'Tamilselvan Ramalingam',
+    'Engineering Delivery Lead',
+    'Building reliable mobile experiences, thoughtful automation and practical AI workflows.',
+    'Engineering with purpose',
+    'Experience meets curiosity.',
+    'Mobile systems, dependable delivery and ideas worth sharing.',
+)
+cover_text = ' '.join(' '.join(home.cover_text).split())
+assert cover_text == ' '.join(cover_copy), 'Opening leaf must present just the approved profile text in order'
+assert not any(tag == 'figcaption' for tag, _ in home.cover_elements), 'Opening photo must have no caption'
+cover_images = [attrs for tag, attrs in home.cover_elements if tag == 'img']
+assert len(cover_images) == 1 and cover_images[0]['src'].lstrip('/') == profile['photos']['travel'].lstrip('/'), 'Keep the original opening photo'
+assert home.with_class('contents-list'), 'Home needs a table of contents'
+assert not any('data-panel' in a for _, a in home.elements), 'Chapters should be standalone documents'
+assert set(CHAPTER_PAGES) <= pages.keys(), 'A chapter document is missing'
+home_links = {urljoin('/', link) for link in home.links}
+for index, chapter in enumerate(CHAPTER_PAGES):
+    assert '/' + chapter in home_links, f'Missing home link to {chapter}'
+    body = next(attrs for tag, attrs in pages[chapter].elements if tag == 'body')
+    assert pages[chapter].with_class('book-pager'), f'{chapter}: missing page navigation'
+    for offset, attribute in ((-1, 'data-previous-page'), (1, 'data-next-page')):
+        adjacent = index + offset
+        if 0 <= adjacent < len(CHAPTER_PAGES):
+            target = '/' + CHAPTER_PAGES[adjacent]
+            assert urljoin('/', body.get(attribute, '')) == target, f'{chapter}: {attribute} should be {target}'
+for page in pages.values():
+    assert '@@' not in (ROOT / page.name).read_text(encoding='utf-8'), f'{page.name}: unresolved template placeholder'
 stories = profile['stories']
 assert stories, 'Published stories must not disappear'
 assert len({s['url'] for s in stories}) == len(stories), 'Duplicate story URLs'
 for story in stories:
-    for name in ('index.html', 'writing.html'):
-        assert story['url'] in pages[name].links, f'{name}: missing {story["title"]}'
+    assert story['url'] in pages['writing.html'].links, f'Writing chapter omits {story["title"]}'
     if story.get('resource'):
         assert (ROOT / story['resource'].lstrip('/')).is_file(), 'Missing story companion resource'
-print(f'PASS: progressive enhancement, {len(PANEL_IDS)} section links, and {len(stories)} published stories')
+print(f'PASS: {len(CHAPTER_PAGES)} individually addressable chapters and {len(stories)} published stories')
 
 def hosted_asset(href):
     url = urlsplit(urljoin(ORIGIN + '/learn-financial-security.html', href))

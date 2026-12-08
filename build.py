@@ -5,6 +5,7 @@ import html
 import json
 import re
 import xml.etree.ElementTree as ET
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://adroittamil.github.io"
@@ -13,19 +14,42 @@ NAME = PROFILE["name"]
 PAGES = []
 
 
+class Chapter(NamedTuple):
+    slug: str
+    label: str
+    summary: str
+    aliases: str = ""
+
+    @property
+    def url(self):
+        return "/" + self.slug + ".html"
+
+
+CHAPTERS = (
+    Chapter("overview", "Overview", "My background in mobile engineering and delivery.", "about home"),
+    Chapter("projects", "Projects", "Android apps, test frameworks, and AI tools."),
+    Chapter("writing", "Medium", "My articles on digital wallets and engineering careers.", "medium notes wallet-resources"),
+    Chapter("learn-financial-security", "Learn Financial Security", "Eight video lessons on passkeys and payments."),
+    Chapter("credentials", "Credentials", "Certifications in AI, cloud, Java, and more.", "certifications"),
+    Chapter("expertise", "Expertise", "The tools and principles behind my work."),
+    Chapter("resume", "Résumé", "A printable profile of my experience and skills."),
+    Chapter("contact", "Contact", "Where to connect and discuss engineering ideas."),
+)
+
+
+def render_template(name, **values):
+    template = (ROOT / "templates" / (name + ".html")).read_text(encoding="utf-8")
+    return re.sub(r"@@([A-Z_]+)@@", lambda match: values[match.group(1)], template)
+
+
 def esc(value):
     return html.escape(str(value), quote=True)
 
 
 ICONS = {
-    "overview": '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
-    "projects": '<path d="m8 5-6 7 6 7m8-14 6 7-6 7m-3-16-2 18"/>',
-    "medium": '<path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1Zm0 0v15"/>',
-    "learn-financial-security": '<path d="m12 2 8 3v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5l8-3Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/>',
-    "certifications": '<circle cx="12" cy="8" r="5"/><path d="m8 12-1 10 5-3 5 3-1-10"/>',
-    "expertise": '<path d="m12 2 10 5-10 5L2 7l10-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/>',
-    "resume": '<path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8m-8 4h8"/>',
-    "contact": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 5 9 8 9-8"/>',
+    "book": '<path d="M12 6C8 3 4 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1Zm0 0v14"/>',
+    "next": '<path d="m9 5 7 7-7 7"/>',
+    "prev": '<path d="m15 5-7 7 7 7"/>',
     "moon": '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
     "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/>',
@@ -108,14 +132,19 @@ def metadata(title, description, path, page_type="WebPage", entity=None, noindex
 <script type="application/ld+json">{schema}</script>
 <script src="/assets/theme-init.js"></script>
 <link rel="stylesheet" href="/assets/dashboard.css">
+<link rel="stylesheet" href="/assets/slambook.css">
 <script src="/assets/dashboard.js" defer></script>
+<script src="/assets/page-turn.js" defer></script>
 '''.strip()
 
 
-def header():
+def header(home=False):
+    contents = '#contents' if home else '/'
+    turn = '' if home else ' data-turn="prev" data-page-title="Contents"'
+
     return f'''<header class="header">
-<a class="brand" href="/"><span class="logo" aria-hidden="true">TR.</span><span>{esc(NAME)}<small>Engineering &amp; ideas</small></span></a>
-<div class="header-actions"><a class="header-link" href="/writing.html">Writing</a><a class="header-link" href="{esc(PROFILE["linkedin"])}">LinkedIn</a><button id="theme" class="icon-btn js-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">{icon("moon", "moon")}{icon("sun", "sun")}</button></div>
+<a class="brand" href="/"{turn}><span class="logo" aria-hidden="true">TR.</span><span>{esc(NAME)}<small>Engineering &amp; ideas</small></span></a>
+<div class="header-actions"><a class="header-link contents-shortcut" href="{contents}"{turn}>{icon("book")}Contents</a><a class="header-link" href="{esc(PROFILE["linkedin"])}">LinkedIn</a><button id="theme" class="icon-btn js-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">{icon("moon", "moon")}{icon("sun", "sun")}</button></div>
 </header>'''
 
 
@@ -133,16 +162,62 @@ def write_page(filename, content, indexable=True):
         PAGES.append("/" if filename == "index.html" else "/" + filename)
 
 
-def document(filename, title, description, body, page_type="WebPage", entity=None, noindex=False, breadcrumb=None):
+def turn_link(url, label, direction, title, css="pager-link"):
+    label = esc(label)
+    arrow = icon(direction)
+    contents = arrow + label if direction == "prev" else label + arrow
+    return f'<a class="{css}" href="{esc(url)}" data-turn="{direction}" data-page-title="{esc(title)}">{contents}</a>'
+
+
+def neighbors(chapter):
+    if chapter is None:
+        return None, CHAPTERS[0]
+    index = CHAPTERS.index(chapter)
+    return CHAPTERS[index - 1] if index else None, CHAPTERS[index + 1] if index + 1 < len(CHAPTERS) else None
+
+
+def pager(chapter=None):
+    previous, following = neighbors(chapter)
+    links = []
+    if chapter:
+        links.append(turn_link(previous.url if previous else "/", "Previous · " + (previous.label if previous else "Contents"),
+                               "prev", previous.label if previous else "Contents"))
+    else:
+        links.append('<span class="pager-location js-only">Drag a page edge to turn</span>')
+    if following:
+        label = ("Next · " if chapter else "Open chapter 01 · ") + following.label
+        links.append(turn_link(following.url, label, "next", following.label))
+    else:
+        links.append(turn_link("/", "Return to contents", "next", "Contents"))
+    return '<nav class="book-pager" aria-label="Turn pages">' + "".join(links) + '</nav>'
+
+
+def document(filename, title, description, body, page_type="WebPage", entity=None, noindex=False, breadcrumb=None, stylesheet=None):
     path = "/" + filename
-    crumb = breadcrumb or title.split(" | ")[0]
+    chapter = next((ch for ch in CHAPTERS if ch.url == path), None)
+    assets = metadata(title, description, path, page_type, entity, noindex)
+    if stylesheet:
+        assets += f'<link rel="stylesheet" href="{esc(stylesheet)}">'
+    route_attributes = ""
+    chapter_nav = ""
+    if chapter:
+        previous, following = neighbors(chapter)
+        route_attributes = f' data-previous-page="{previous.url if previous else "/"}" data-next-page="{following.url if following else "/"}"'
+        chapter_nav = pager(chapter)
+        position = f'Chapter {CHAPTERS.index(chapter) + 1:02d} / {len(CHAPTERS):02d}'
+        crumb = chapter.label
+    else:
+        position = "Companion page"
+        crumb = breadcrumb or title.split(" | ")[0]
     content = f'''<!doctype html>
 <html lang="en" data-theme="light">
-<head>{metadata(title, description, path, page_type, entity, noindex)}</head>
-<body><a class="skip" href="#main">Skip to content</a><div class="wrap">
+<head>{assets}</head>
+<body class="book-site chapter-view"{route_attributes}><a class="skip" href="#main">Skip to content</a><div class="wrap">
 {header()}
-<nav class="breadcrumbs" aria-label="Breadcrumb"><span><a href="/">Portfolio</a></span><span aria-current="page">{esc(crumb)}</span></nav>
-<main id="main" class="document glass" tabindex="-1">{body}</main>
+<main id="main" class="document book-surface chapter-leaf" tabindex="-1">
+<div class="running-head"><nav aria-label="Breadcrumb"><a href="/" class="running-home" data-turn="prev" data-page-title="Contents">{icon("book")} Contents</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(crumb)}</span></nav><span class="chapter-position">{position}</span></div>
+{body}</main>
+{chapter_nav}
 {footer()}
 </div></body></html>'''
     write_page(filename, content, not noindex)
@@ -193,26 +268,36 @@ def cta(title="Have a related engineering question?", message="Let's connect on 
 
 
 def build_home():
-    labels = [("overview", "Overview"), ("projects", "Projects"), ("medium", "Medium"), ("learn-financial-security", "Learn Financial Security"), ("certifications", "Credentials"), ("expertise", "Expertise"), ("resume", "Résumé"), ("contact", "Contact")]
+    rows = []
+    for index, chapter in enumerate(CHAPTERS, 1):
+        rows.append(f'''<li><a id="{chapter.slug}" data-legacy="{esc(chapter.aliases)}" href="{chapter.url}" data-turn="next" data-page-title="{esc(chapter.label)}">
+<span class="chapter-number" aria-hidden="true">{index:02d}</span><span class="entry-copy"><strong>{esc(chapter.label)}</strong><small>{esc(chapter.summary)}</small></span><span class="entry-glyph" aria-hidden="true">{icon("next")}</span></a></li>''')
+    head = metadata(NAME + " | Mobile Engineering, Quality & Delivery", "Open Tamilselvan Ramalingam’s engineering portfolio, from Android projects and mobile quality architecture to writing, credentials and lessons on payment security.", "/", "ProfilePage", {"@id": BASE + "/#person"})
+    write_page("index.html", render_template("dashboard", HEAD=head, HEADER=header(home=True), FOOTER=footer(),
+                                             CONTENTS="\n".join(rows), PAGER=pager()))
+
+
+def build_chapters():
     filters = ["All", "AI", "Cloud", "Java", "DevOps", "Observability", "Middleware"]
     values = {
-        "HEAD": metadata(NAME + " | Mobile Architecture & Engineering Leadership", "Explore Tamilselvan Ramalingam’s mobile engineering projects, quality architecture, AI workflows, 15 earned credentials and published technology writing.", "/", "ProfilePage", {"@id": BASE + "/#person"}),
-        "HEADER": header(), "FOOTER": footer(),
-        "TABS": "\n".join(f'<a class="tab" id="tab-{key}" href="#{key}" data-tab="{key}">{icon(key)}<span>{label}</span></a>' for key, label in labels),
-        "EXPERIENCE": esc(PROFILE["experience"]),
-        "PROJECT_COUNT": str(len(PROFILE["projects"])),
-        "CERT_COUNT": str(len(PROFILE["certifications"])),
-        "STORY_COUNT": str(len(PROFILE["stories"])),
+        "EXPERIENCE": esc(PROFILE["experience"]), "PROJECT_COUNT": str(len(PROFILE["projects"])),
+        "CERT_COUNT": str(len(PROFILE["certifications"])), "STORY_COUNT": str(len(PROFILE["stories"])),
         "PROJECTS": "\n".join(project_card(project) for project in PROFILE["projects"]),
-        "STORIES": "\n".join(story_card(story) for story in PROFILE["stories"]),
         "CERTS": "\n".join(cert_card(cert) for cert in PROFILE["certifications"]),
         "FILTERS": "".join(f'<button class="filter" type="button" data-filter="{category}" aria-pressed="{str(index == 0).lower()}">{category}</button>' for index, category in enumerate(filters)),
         "SKILLS": skills(),
         "NOTES": "".join(f'<details class="mini"><summary>{esc(note["title"])}</summary><p>{esc(note["body"])}</p></details>' for note in PROFILE["notes"]),
-        "WALLET_ICON": icon("wallet"), "SHARE_ICON": icon("share"),
+        "SHARE_ICON": icon("share"),
     }
-    template = (ROOT / "templates/dashboard.html").read_text(encoding="utf-8")
-    write_page("index.html", re.sub(r"@@([A-Z_]+)@@", lambda match: values[match.group(1)], template))
+    for slug, template in (("overview", "overview"), ("projects", "projects"), ("credentials", "certifications"),
+                           ("expertise", "expertise"), ("contact", "contact")):
+        chapter = next(ch for ch in CHAPTERS if ch.slug == slug)
+        document(slug + ".html", chapter.label + " | " + NAME, chapter.summary, render_template(template, **values))
+    description = "Explore passkeys, hardware security keys and reliable payments with Pikachu and Lucario in eight short videos by Tamilselvan Ramalingam."
+    lesson = {"@type": "LearningResource", "name": "Learn Financial Security", "url": BASE + "/learn-financial-security.html",
+              "inLanguage": "en", "learningResourceType": "Video lessons", "isAccessibleForFree": True, "author": {"@id": BASE + "/#person"}}
+    document("learn-financial-security.html", "Learn Financial Security | " + NAME, description,
+             render_template("financial-security"), entity=lesson, stylesheet="/assets/lessons.css")
 
 
 def build_projects():
@@ -229,7 +314,7 @@ def build_projects():
 <section class="document-section"><h2>What the project explores</h2><div class="grid focus-grid">{focus}</div></section>
 <section class="document-section"><h2>Technology focus</h2><p class="muted">{esc(detail["stack_intro"])}</p><ul class="flow-list">{stack}</ul></section>
 <section class="document-section"><h2>Engineering questions</h2><p class="prose muted">{esc(detail["questions"])}</p></section>
-<section class="document-section"><h2>Explore related work</h2><ul class="clean-list">{related}</ul><p><a class="text-link" href="/#projects">View all project explorations</a></p></section>
+<section class="document-section"><h2>Explore related work</h2><ul class="clean-list">{related}</ul><p><a class="text-link" href="/projects.html">View all project explorations</a></p></section>
 {cta()}{share("Share this project")}'''
         entity = {"@type": "CreativeWork", "name": project["name"], "description": project["description"], "url": BASE + "/" + project["slug"] + ".html", "author": {"@id": BASE + "/#person"}, "keywords": project["technologies"]}
         document(project["slug"] + ".html", detail["seo_title"] + " | " + NAME, project["description"], body, entity=entity, breadcrumb=project["name"])
@@ -243,8 +328,8 @@ def build_writing():
     body = f'''<header class="document-intro"><p class="eyebrow">Published writing</p><h1>Engineering ideas, shared.</h1>
 <p class="lede">Articles on payment security, technology and building a lasting engineering career. Published on Medium as Tamil Ram.</p>
 <div class="story-actions"><a class="btn primary" href="{esc(PROFILE["medium"])}">Follow on Medium</a><a class="btn" href="/feed.xml">Subscribe via Atom feed</a></div></header>
-<div class="grid story-grid">{"".join(story_card(story) for story in PROFILE["stories"])}</div>
-<section class="mini resource-banner"><div class="resource-symbol">{icon("wallet")}</div><div><p class="eyebrow">Companion resources</p><h2>Go deeper into wallet security.</h2><p>Explore the readable guide, short video and 13-slide presentation.</p></div><a class="btn" href="/wallet-security.html">Open the learning guide</a></section>
+<h2 class="sr">Published stories</h2><div class="grid story-grid">{"".join(story_card(story) for story in PROFILE["stories"])}</div>
+<section class="mini resource-banner" id="wallet-resources"><div class="resource-symbol">{icon("wallet")}</div><div><p class="eyebrow">Companion resources</p><h2>Go deeper into wallet security.</h2><p>Explore the readable guide, short video and 13-slide presentation.</p></div><a class="btn" href="/wallet-security.html">Open the learning guide</a></section>
 {cta("What are you exploring?", "Connect to exchange perspectives on engineering, architecture and technology.")}{share("Share this writing archive")}'''
     document("writing.html", "Writing on Technology & Engineering Careers | " + NAME, "Read Tamilselvan Ramalingam’s published Medium articles on digital wallet security, tokenization and engineering careers, with companion learning resources.", body, "CollectionPage", entity, breadcrumb="Writing")
 
@@ -337,12 +422,11 @@ def build_discovery():
 
 if __name__ == "__main__":
     build_home()
+    build_chapters()
     build_projects()
     build_writing()
     build_resume()
     build_wallet()
     build_misc()
-    # The learning guide is maintained as a standalone HTML page.
-    PAGES.append("/learn-financial-security.html")
     build_discovery()
     print(f"Built {len(PAGES)} indexable pages, a 404 page, sitemap and article feed.")

@@ -1,0 +1,156 @@
+/* Chapter-specific layout. The book shell supplies the paper, ink and theme. */
+.lesson-guide {
+  container-type: inline-size;
+  min-width: 0;
+}
+.lesson-guide .lesson-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  border-block: 1px solid var(--line);
+}
+.lesson-guide .lesson-nav a,
+.lesson-guide .video-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.lesson-guide section {
+  margin-block-start: clamp(1.8rem, 4vw, 3rem);
+}
+.lesson-guide .section-intro,
+.lesson-guide .lesson {
+  max-width: 66ch;
+  color: var(--sub);
+}
+.lesson-guide .episodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.2rem;
+}
+.lesson-guide .episode {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  border-radius: 3px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--surface);
+}
+.lesson-guide .lesson-number,
+.lesson-guide .speaker {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: .8rem;
+}
+.lesson-guide .lesson-number {
+  display: block;
+  margin-block-end: .35rem;
+  letter-spacing: .04em;
+}
+.lesson-guide .player-well {
+  display: grid;
+  place-items: center;
+  margin-block-start: 1rem;
+  padding: .5rem;
+  background: var(--chip);
+}
+.lesson-guide video {
+  width: min(100%, 14.4rem);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: #0b1428;
+  color-scheme: dark;
+}
+.lesson-guide details {
+  border-top: 1px solid var(--line);
+}
+.lesson-guide summary {
+  padding-block: .65rem;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: .92rem;
+}
+.lesson-guide .dialogue {
+  display: grid;
+  gap: .55rem;
+  margin: .2rem 0 .8rem;
+}
+.lesson-guide .line {
+  border-inline-start: 2px solid var(--line);
+  padding: .3rem .7rem;
+  font-size: .92rem;
+}
+.lesson-guide .lucario {
+  background: var(--chip);
+  border-color: var(--blue);
+}
+.lesson-guide .speaker {
+  display: block;
+}
+.lesson-guide .sources {
+  margin: .2rem 0 .8rem;
+  padding-inline-start: 1.3rem;
+  overflow-wrap: anywhere;
+}
+.lesson-guide .sources li + li {
+  margin-block-start: .4rem;
+}
+.lesson-guide .callout {
+  margin-block: 1rem;
+  padding: .8rem 1rem;
+  background: var(--chip);
+  border-inline-start: 3px solid var(--blue);
+}
+.lesson-guide .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+.lesson-guide table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: .9rem;
+}
+.lesson-guide th,
+.lesson-guide td,
+.lesson-guide caption {
+  padding: .65rem .85rem;
+  text-align: start;
+  vertical-align: top;
+}
+.lesson-guide th,
+.lesson-guide td {
+  border-top: 1px solid var(--line);
+}
+.lesson-guide th {
+  background: var(--chip);
+}
+.lesson-guide td:first-child {
+  font-weight: 650;
+}
+.lesson-guide footer {
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: .86rem;
+  color: var(--sub);
+}
+@container (max-width: 38rem) {
+  .lesson-guide .episodes { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .lesson-guide { container-type: normal; }
+  .lesson-guide .lesson-nav,
+  .lesson-guide .player-well,
+  .lesson-guide .video-link { display: none; }
+  .lesson-guide .episodes { display: block; }
+  .lesson-guide .episode { break-inside: avoid; margin-block-end: 1rem; }
+  .lesson-guide .table-wrap { overflow: visible; }
+  .lesson-guide table { min-width: 0; }
+}
