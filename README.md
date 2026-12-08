@@ -30,7 +30,7 @@ store availability, client adoption or measured results.
 Update profile, credentials, project details and stories in `data/profile.json`.
 Edit the eight video lessons in `templates/financial-security.html`. Their local videos, posters and captions live under `videos/`. The chapter-specific styles are in `assets/lessons.css`.
 
-Homepage structure lives in `templates/dashboard.html`. The `CHAPTERS` list in `build.py` defines the menu, descriptions, reading order and old bookmark aliases. The generator renders individual pages using the chapter templates and profile data. The book layout and optional turn animation live in `assets/slambook.css` and `assets/page-turn.js`.
+Homepage structure lives in `templates/dashboard.html`. The `CHAPTERS` list in `build.py` defines the menu, descriptions, reading order and old bookmark aliases. The generator renders individual pages using the chapter templates and profile data. The book layout lives in `assets/slambook.css`. The page-turn effect uses the browser’s snapshots of the outgoing and incoming pages. Its styles and gesture handling live in `assets/page-turn.css` and `assets/page-turn.js`.
 
 ```sh
 python3 build.py

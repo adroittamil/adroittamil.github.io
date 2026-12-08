@@ -2,6 +2,7 @@
 from pathlib import Path
 from datetime import datetime
 import html
+from hashlib import sha256
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -80,6 +81,11 @@ def person():
     }
 
 
+def book_asset(filename):
+    digest = sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:12]
+    return f"/assets/{filename}?v={digest}"
+
+
 def metadata(title, description, path, page_type="WebPage", entity=None, noindex=False):
     url = BASE + path
     page = {
@@ -132,15 +138,16 @@ def metadata(title, description, path, page_type="WebPage", entity=None, noindex
 <script type="application/ld+json">{schema}</script>
 <script src="/assets/theme-init.js"></script>
 <link rel="stylesheet" href="/assets/dashboard.css">
-<link rel="stylesheet" href="/assets/slambook.css">
+<link rel="stylesheet" href="{book_asset('slambook.css')}">
+<link rel="stylesheet" href="{book_asset('page-turn.css')}">
 <script src="/assets/dashboard.js" defer></script>
-<script src="/assets/page-turn.js" defer></script>
+<script src="{book_asset('page-turn.js')}"></script>
 '''.strip()
 
 
 def header(home=False):
     contents = '#contents' if home else '/'
-    turn = '' if home else ' data-turn="prev" data-page-title="Contents"'
+    turn = '' if home else ' data-turn="prev"'
 
     return f'''<header class="header">
 <a class="brand" href="/"{turn}><span class="logo" aria-hidden="true">TR.</span><span>{esc(NAME)}<small>Engineering &amp; ideas</small></span></a>
@@ -162,11 +169,11 @@ def write_page(filename, content, indexable=True):
         PAGES.append("/" if filename == "index.html" else "/" + filename)
 
 
-def turn_link(url, label, direction, title, css="pager-link"):
+def turn_link(url, label, direction):
     label = esc(label)
     arrow = icon(direction)
     contents = arrow + label if direction == "prev" else label + arrow
-    return f'<a class="{css}" href="{esc(url)}" data-turn="{direction}" data-page-title="{esc(title)}">{contents}</a>'
+    return f'<a class="pager-link" href="{esc(url)}" data-turn="{direction}">{contents}</a>'
 
 
 def neighbors(chapter):
@@ -181,14 +188,14 @@ def pager(chapter=None):
     links = []
     if chapter:
         links.append(turn_link(previous.url if previous else "/", "Previous · " + (previous.label if previous else "Contents"),
-                               "prev", previous.label if previous else "Contents"))
+                               "prev"))
     else:
         links.append('<span class="pager-location js-only">Drag a page edge to turn</span>')
     if following:
         label = ("Next · " if chapter else "Open chapter 01 · ") + following.label
-        links.append(turn_link(following.url, label, "next", following.label))
+        links.append(turn_link(following.url, label, "next"))
     else:
-        links.append(turn_link("/", "Return to contents", "next", "Contents"))
+        links.append(turn_link("/", "Return to contents", "next"))
     return '<nav class="book-pager" aria-label="Turn pages">' + "".join(links) + '</nav>'
 
 
@@ -215,7 +222,7 @@ def document(filename, title, description, body, page_type="WebPage", entity=Non
 <body class="book-site chapter-view"{route_attributes}><a class="skip" href="#main">Skip to content</a><div class="wrap">
 {header()}
 <main id="main" class="document book-surface chapter-leaf" tabindex="-1">
-<div class="running-head"><nav aria-label="Breadcrumb"><a href="/" class="running-home" data-turn="prev" data-page-title="Contents">{icon("book")} Contents</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(crumb)}</span></nav><span class="chapter-position">{position}</span></div>
+<div class="running-head"><nav aria-label="Breadcrumb"><a href="/" class="running-home" data-turn="prev">{icon("book")} Contents</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(crumb)}</span></nav><span class="chapter-position">{position}</span></div>
 {body}</main>
 {chapter_nav}
 {footer()}
@@ -270,7 +277,7 @@ def cta(title="Have a related engineering question?", message="Let's connect on 
 def build_home():
     rows = []
     for index, chapter in enumerate(CHAPTERS, 1):
-        rows.append(f'''<li><a id="{chapter.slug}" data-legacy="{esc(chapter.aliases)}" href="{chapter.url}" data-turn="next" data-page-title="{esc(chapter.label)}">
+        rows.append(f'''<li><a id="{chapter.slug}" data-legacy="{esc(chapter.aliases)}" href="{chapter.url}" data-turn="next">
 <span class="chapter-number" aria-hidden="true">{index:02d}</span><span class="entry-copy"><strong>{esc(chapter.label)}</strong><small>{esc(chapter.summary)}</small></span><span class="entry-glyph" aria-hidden="true">{icon("next")}</span></a></li>''')
     head = metadata(NAME + " | Mobile Engineering, Quality & Delivery", "Open Tamilselvan Ramalingam’s engineering portfolio, from Android projects and mobile quality architecture to writing, credentials and lessons on payment security.", "/", "ProfilePage", {"@id": BASE + "/#person"})
     write_page("index.html", render_template("dashboard", HEAD=head, HEADER=header(home=True), FOOTER=footer(),
