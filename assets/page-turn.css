@@ -1,0 +1,75 @@
+.book-surface { touch-action: pan-y pinch-zoom; }
+.page-turn-corner {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  clip-path: polygon(0 100%, 100% 0, 85% 83%);
+  background: linear-gradient(132deg, var(--paper) 46%, var(--paper-edge) 67%, var(--paper) 90%);
+  transform: scale(var(--mirror-x), var(--mirror-y));
+}
+
+/* Only the outgoing sheet moves. The browser draws everything beneath it in
+   the incoming document's viewport, including native scroll restoration. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { display: none; }
+
+::view-transition-group(leaf-next),
+::view-transition-group(leaf-prev) {
+  animation: none;
+  z-index: 1;
+  clip-path: inset(var(--leaf-bounds, 10px));
+  filter: drop-shadow(0 2px 5px rgb(10 31 68 / .23));
+}
+
+::view-transition-image-pair(leaf-next),
+::view-transition-image-pair(leaf-prev) {
+  --leaf-face: #f2f6ff;
+  --leaf-crease: #bccbe2;
+  animation: leaf-peel 540ms cubic-bezier(.33, .02, .32, 1) both;
+}
+html[data-theme="dark"]::view-transition-image-pair(leaf-next),
+html[data-theme="dark"]::view-transition-image-pair(leaf-prev) {
+  --leaf-face: #21344f;
+  --leaf-crease: #405675;
+}
+
+/* This interpolated edge drives both clipping and shading. The little band
+   between the two clip paths is the visible reverse side of the paper. */
+@property --leaf-edge {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 114%;
+}
+@keyframes leaf-peel {
+  from { --leaf-edge: 114%; }
+  to   { --leaf-edge: -14%; }
+}
+
+::view-transition-image-pair(leaf-next) {
+  clip-path: polygon(0 0, calc(var(--leaf-edge) + 5%) 0, calc(var(--leaf-edge) - 5%) 100%, 0 100%);
+  background: linear-gradient(95deg, var(--leaf-face) calc(var(--leaf-edge) - 11%),
+    var(--leaf-crease) calc(var(--leaf-edge) - 4%), var(--leaf-face) var(--leaf-edge));
+}
+::view-transition-old(leaf-next) {
+  animation: none;
+  clip-path: polygon(0 0, calc(var(--leaf-edge) + 2%) 0, calc(var(--leaf-edge) - 12%) 100%, 0 100%);
+}
+
+::view-transition-image-pair(leaf-prev) {
+  clip-path: polygon(calc(95% - var(--leaf-edge)) 0, 100% 0, 100% 100%, calc(105% - var(--leaf-edge)) 100%);
+  background: linear-gradient(265deg, var(--leaf-face) calc(var(--leaf-edge) - 11%),
+    var(--leaf-crease) calc(var(--leaf-edge) - 4%), var(--leaf-face) var(--leaf-edge));
+}
+::view-transition-old(leaf-prev) {
+  animation: none;
+  clip-path: polygon(calc(98% - var(--leaf-edge)) 0, 100% 0, 100% 100%, calc(112% - var(--leaf-edge)) 100%);
+}

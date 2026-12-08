@@ -44,6 +44,25 @@ async function noOverflow(page, label) {
     `${label}: horizontal overflow ${JSON.stringify(overflow)}`);
 }
 
+async function alignedBreadcrumb(page) {
+  const positions = await page.getByRole('navigation', { name: 'Breadcrumb' }).evaluate(nav => {
+    const walker = document.createTreeWalker(nav, NodeFilter.SHOW_TEXT);
+    const result = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const firstLine = range.getClientRects()[0];
+      result.push({ label: node.textContent.trim(), baseline: firstLine.bottom });
+    }
+    return result;
+  });
+  assert.deepEqual(positions.map(item => item.label), ['Contents', '/', 'Expertise']);
+  const baselines = positions.map(item => item.baseline);
+  assert(Math.max(...baselines) - Math.min(...baselines) <= 1, `Breadcrumb baseline drift: ${JSON.stringify(positions)}`);
+}
+
 async function imagesLoad(page) {
   for (const img of await page.locator('img').all()) {
     if (!(await img.isVisible())) continue;
@@ -74,10 +93,121 @@ async function accessibility(page, label) {
   console.log(`PASS axe ${label}; ${result.incomplete.length} items need manual review`);
 }
 
+// Hold the native turn halfway across the screen to inspect the revealed text
+// before the outgoing sheet has disappeared.
+function observeDestinationTurn() {
+  addEventListener('pagereveal', event => {
+    if (sessionStorage.getItem('inspect-turn') !== location.pathname) return;
+    sessionStorage.removeItem('inspect-turn');
+    const transition = event.viewTransition;
+    if (!transition) return;
+    transition.ready.then(() => {
+      const animations = document.getAnimations().filter(a => a.effect?.pseudoElement?.startsWith('::view-transition'));
+      if (!animations.length) return;
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = animation.effect.getComputedTiming().duration * 0.55;
+      }
+      window.heldTurn = transition;
+    }).catch(() => {});
+  });
+}
+
+async function revealedTextClip(page, direction) {
+  return page.locator('main').evaluate((main, direction) => {
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.top < 140 || rect.bottom > innerHeight - 40 || rect.height < 12) continue;
+        const left = Math.ceil(Math.max(rect.left, direction === 'next' ? innerWidth * 0.72 : 20));
+        const right = Math.floor(Math.min(rect.right, direction === 'prev' ? innerWidth * 0.28 : innerWidth - 20));
+        if (right - left > 65) {
+          return { x: left, y: Math.floor(rect.top), width: right - left, height: Math.ceil(rect.height) };
+        }
+      }
+    }
+    throw new Error('No visible destination text found on the revealed side of the page');
+  }, direction);
+}
+
+async function pixelDifference(page, before, after) {
+  return page.evaluate(async encoded => {
+    const pixels = await Promise.all(encoded.map(async image => {
+      const response = await fetch('data:image/png;base64,' + image);
+      const bitmap = await createImageBitmap(await response.blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext('2d');
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    }));
+    let changed = 0;
+    for (let i = 0; i < pixels[0].length; i += 4) {
+      if ([0, 1, 2].some(c => Math.abs(pixels[0][i + c] - pixels[1][i + c]) > 10)) changed++;
+    }
+    return changed / (pixels[0].length / 4);
+  }, [before.toString('base64'), after.toString('base64')]);
+}
+
+async function verifyArrival(page, source, direction, destination) {
+  await page.goto(new URL(source, base).href);
+  const pager = page.locator(`.book-pager a[data-turn="${direction}"]`);
+  await pager.scrollIntoViewIfNeeded();
+  const startScroll = await page.evaluate(() => scrollY);
+  await page.evaluate(path => sessionStorage.setItem('inspect-turn', path), new URL(destination, base).pathname);
+  await pager.focus();
+  await page.keyboard.press('Enter');
+  await atChapter(page, destination);
+  await page.waitForFunction(() => !!window.heldTurn, null, { timeout: 8000 });
+  const heading = page.locator('main h1');
+  const beforeBox = await heading.boundingBox();
+  assert.equal(await page.evaluate(() => scrollY), 0, 'The incoming chapter must open at the top');
+  const clip = await revealedTextClip(page, direction);
+  const before = await page.screenshot({ clip });
+  const header = page.locator('body > .wrap > header');
+  const headerPixels = await header.screenshot();
+  await page.evaluate(async () => {
+    window.heldTurn.skipTransition();
+    await window.heldTurn.finished;
+  });
+  const afterBox = await heading.boundingBox();
+  assert.deepEqual(beforeBox, afterBox, 'The destination heading must stay in position at cutover');
+  assert(await pixelDifference(page, headerPixels, await header.screenshot()) < 0.01,
+    'The old sheet must not cover the destination header, even when turning at the bottom of a long chapter');
+  const difference = await pixelDifference(page, before, await page.screenshot({ clip }));
+  assert(difference < 0.01, `${source} → ${destination}: ${(difference * 100).toFixed(1)}% of exposed destination text pixels changed at cutover`);
+  return startScroll;
+}
+
+async function verifyTouchTurn(context) {
+  const page = await context.newPage();
+  await page.goto(new URL('projects.html', base).href);
+  const bounds = await page.locator('.book-surface').boundingBox();
+  const x = bounds.x + bounds.width - 6;
+  const y = bounds.y + 70;
+  const client = await context.newCDPSession(page);
+  const touch = (type, points) => client.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await touch('touchStart', [{ x, y }]);
+  for (const distance of [12, 35, 65, 100, 135]) await touch('touchMove', [{ x: x - distance, y: y + 3 }]);
+  await page.locator('.page-turn-corner').waitFor({ state: 'visible' });
+  await touch('touchEnd', []);
+  await atChapter(page, 'writing.html');
+  await page.goBack();
+  await atChapter(page, 'projects.html');
+  await page.goForward();
+  await atChapter(page, 'writing.html');
+}
+
 try {
   for (const width of [320, 390, 768, 1440]) {
     checkName = 'viewport-' + width;
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+      addEventListener('pagereveal', event => { window.nativeTurnRequested = !!event.viewTransition; }, { once: true });
+    });
     const page = currentPage = await context.newPage();
     page.setDefaultTimeout(10000);
     const failures = [];
@@ -99,7 +229,10 @@ try {
     assert(fullPhoto, `${width}px: the complete original photo should fit in the opening leaf`);
     for (const file of chapters) {
       await openFromContents(page, file);
+      await page.waitForFunction(() => typeof window.nativeTurnRequested === 'boolean');
+      assert.equal(await page.evaluate(() => window.nativeTurnRequested), false, 'Reduced motion must use immediate navigation');
       await noOverflow(page, `${width}px ${file}`);
+      if (file === 'expertise.html') await alignedBreadcrumb(page);
     }
 
     // Previous/next links are keyboard accessible and create native browser history.
@@ -182,6 +315,7 @@ try {
   // Drag from a paper edge with normal motion. A short drag must put the leaf back.
   checkName = 'page-turn-gesture';
   const motionContext = await browser.newContext({ viewport: { width: 1100, height: 900 }, reducedMotion: 'no-preference' });
+  await motionContext.addInitScript(observeDestinationTurn);
   const motionPage = currentPage = await motionContext.newPage();
   await motionPage.goto(base.href);
   const edge = await motionPage.locator('.book-surface').evaluate(surface => {
@@ -197,18 +331,25 @@ try {
     await motionPage.mouse.move(edge.x, edge.y);
     await motionPage.mouse.down();
     await motionPage.mouse.move(edge.x - distance, edge.y, { steps: 6 });
-    await motionPage.locator('.page-turn-canvas[aria-hidden="true"]').waitFor({ state: 'visible' });
+    await motionPage.locator('.page-turn-corner[aria-hidden="true"]').waitFor({ state: 'visible' });
     await motionPage.mouse.up();
     if (distance === 24) {
-      await motionPage.locator('.page-turn-canvas').waitFor({ state: 'detached' });
+      await motionPage.locator('.page-turn-corner').waitFor({ state: 'detached' });
       assert.equal(motionPage.url(), base.href, 'Releasing a short drag should leave the current page open');
     }
   }
   await atChapter(motionPage, 'overview.html');
   await motionPage.locator('nav.book-pager a[data-turn="next"]').click();
   await atChapter(motionPage, 'projects.html');
+  // Cover a short chapter forward and a lesson page backward from its distant bottom pager.
+  await verifyArrival(motionPage, 'overview.html', 'next', 'projects.html');
+  const lessonScroll = await verifyArrival(motionPage, 'learn-financial-security.html', 'prev', 'writing.html');
+  assert(lessonScroll > 900, 'The long-chapter case must start well below the first viewport');
   await motionContext.close(); currentPage = null;
-  console.log('PASS animated link, partial-drag cancellation and forward page turn');
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await verifyTouchTurn(touchContext);
+  await touchContext.close();
+  console.log('PASS real destination pixels and layout at cutover, touch navigation and canceled drag');
 
   // Progressive enhancement: all content and links must work without scripts.
   checkName = 'without-javascript';

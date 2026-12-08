@@ -199,7 +199,11 @@ home_links = {urljoin('/', link) for link in home.links}
 for index, chapter in enumerate(CHAPTER_PAGES):
     assert '/' + chapter in home_links, f'Missing home link to {chapter}'
     body = next(attrs for tag, attrs in pages[chapter].elements if tag == 'body')
-    assert pages[chapter].with_class('book-pager'), f'{chapter}: missing page navigation'
+    page = pages[chapter]
+    assert page.with_class('book-pager'), f'{chapter}: missing page navigation'
+    assert any(tag == 'nav' and attrs.get('aria-label') == 'Breadcrumb' for tag, attrs in page.elements), f'{chapter}: missing breadcrumb'
+    assert any(tag == 'a' and attrs.get('href') == '/' for tag, attrs in page.with_class('running-home')), f'{chapter}: breadcrumb must link to contents'
+    assert any(attrs.get('aria-current') == 'page' for _, attrs in page.elements), f'{chapter}: breadcrumb must identify the current page'
     for offset, attribute in ((-1, 'data-previous-page'), (1, 'data-next-page')):
         adjacent = index + offset
         if 0 <= adjacent < len(CHAPTER_PAGES):
