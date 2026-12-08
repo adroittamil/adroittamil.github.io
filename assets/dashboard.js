@@ -19,77 +19,25 @@
     try { localStorage.setItem('portfolio-theme', theme); } catch (_) { /* Preference is optional. */ }
   });
 
-  const tabList = document.querySelector('#tabs');
-  const tabs = [...document.querySelectorAll('#tabs [data-tab]')];
-  const panels = [...document.querySelectorAll('[data-panel]')];
-  const aliases = { notes: 'medium', 'wallet-resources': 'medium', credentials: 'certifications', about: 'overview', home: 'overview' };
-  if (tabList && tabs.length && panels.length) {
-    tabList.setAttribute('role', 'tablist');
-    tabList.setAttribute('aria-orientation', 'horizontal');
-    for (const tab of tabs) {
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', tab.dataset.tab);
-    }
-    for (const panel of panels) {
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', 'tab-' + panel.id);
-      panel.tabIndex = 0;
-    }
-    function resolve(id) {
-      if (id === 'main' || id === 'tabs') return tabs.find(tab => tab.getAttribute('aria-selected') === 'true')?.dataset.tab || 'overview';
-      const target = aliases[id] || id;
-      if (panels.some(panel => panel.id === target)) return target;
-      return document.getElementById(target)?.closest('[data-panel]')?.id || 'overview';
-    }
-    function show(id, { focus = false, update = false, scroll = false } = {}) {
-      const selected = resolve(id);
-      const focusWasHidden = panels.some(panel => panel.id !== selected && panel.contains(document.activeElement));
-      for (const tab of tabs) {
-        const active = tab.dataset.tab === selected;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-        if (active && (focus || focusWasHidden)) tab.focus({ preventScroll: true });
+  // Old bookmarks used a section hash on the landing page.
+  const contents = document.querySelector('.contents-list');
+  if (contents) {
+    function followBookmark() {
+      let section;
+      try { section = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+      if (!section) return;
+      for (const link of contents.querySelectorAll('a[data-legacy]')) {
+        if (section === link.id || link.dataset.legacy.split(' ').includes(section)) {
+          const target = new URL(link.href);
+          target.search = location.search;
+          if (section === 'wallet-resources') target.hash = section;
+          location.replace(target.href);
+          return;
+        }
       }
-      for (const panel of panels) panel.hidden = panel.id !== selected;
-      if (update && location.hash !== '#' + selected) history.pushState(null, '', '#' + selected);
-      if (scroll) tabList.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
-    function route() {
-      let hash = location.hash.slice(1);
-      try { hash = decodeURIComponent(hash); } catch (_) { /* Unknown hashes show the overview. */ }
-      show(hash);
-    }
-    const plainClick = event => !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && event.button === 0;
-    for (const tab of tabs) {
-      tab.addEventListener('click', event => {
-        if (!plainClick(event)) return;
-        event.preventDefault();
-        show(tab.dataset.tab, { focus: true, update: true, scroll: window.scrollY > tabList.offsetTop });
-      });
-    }
-    tabList.addEventListener('keydown', event => {
-      const index = tabs.indexOf(document.activeElement);
-      if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-      let next;
-      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-      else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = tabs.length - 1;
-      else if (event.key === ' ') next = index;
-      else return; // Up/Down retain normal scrolling for horizontal tabs.
-      event.preventDefault();
-      show(tabs[next].dataset.tab, { focus: true, update: true });
-    });
-    for (const link of document.querySelectorAll('[data-go]')) {
-      link.addEventListener('click', event => {
-        if (!plainClick(event)) return;
-        event.preventDefault();
-        show(link.dataset.go, { focus: true, update: true, scroll: true });
-      });
-    }
-    window.addEventListener('hashchange', route);
-    window.addEventListener('popstate', route);
-    route();
+    window.addEventListener('hashchange', followBookmark);
+    followBookmark();
   }
 
   const filters = document.querySelector('#filters');
@@ -111,7 +59,7 @@
     button.addEventListener('click', async () => {
       const feedback = button.closest('.share-row')?.querySelector('[role="status"]');
       const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href.split('#')[0];
-      const url = canonical + (tabList ? location.hash : '');
+      const url = button.dataset.share ? new URL(button.dataset.share, canonical).href : canonical;
       if (feedback) feedback.textContent = '';
       try {
         if (navigator.share) {

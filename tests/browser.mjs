@@ -7,31 +7,31 @@ const root = new URL('../', import.meta.url);
 const profile = JSON.parse(await readFile(new URL('data/profile.json', root), 'utf8'));
 const verificationFiles = new Set(['google8442042a9c7b67bb.html']);
 const files = (await readdir(root)).filter(name => name.endsWith('.html') && !verificationFiles.has(name)).sort();
-const sections = ['overview', 'projects', 'medium', 'learn-financial-security', 'certifications', 'expertise', 'resume', 'contact'];
+const chapters = ['overview.html', 'projects.html', 'writing.html', 'learn-financial-security.html', 'credentials.html', 'expertise.html', 'resume.html', 'contact.html'];
 const base = new URL(process.env.SITE_URL || 'http://127.0.0.1:8000/');
 const artifacts = new URL('test-artifacts/', root);
 await mkdir(artifacts, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 let currentPage;
 let checkName = 'startup';
 
-async function panel(page, id, focused = false) {
-  await page.waitForFunction(id => {
-    const item = document.getElementById(id);
-    const tab = document.querySelector(`#tabs a[data-tab="${id}"]`);
-    return item && !item.hidden && item.getAttribute('role') === 'tabpanel' && tab?.getAttribute('aria-selected') === 'true';
-  }, id);
-  assert.equal(await page.locator('section[data-panel]:visible').count(), 1, `Only ${id} should be visible`);
-  assert.equal(await page.locator('#tabs [tabindex="0"]').count(), 1, 'One tab in the keyboard tab order');
-  const active = page.locator(`#tabs a[data-tab="${id}"]`);
-  assert.equal(await active.getAttribute('aria-controls'), id, 'Tab controls its content panel');
-  assert.equal(await page.locator('#' + id).getAttribute('aria-labelledby'), await active.getAttribute('id'), 'Panel has its tab label');
-  if (focused) assert(await active.evaluate(el => el === document.activeElement), `Focus should be on the ${id} tab`);
+function contentsLink(page, file) {
+  return page.locator(`.contents-list a[href="/${file}"]`);
 }
 
-async function select(page, id) {
-  await page.locator(`#tabs a[data-tab="${id}"]`).click();
-  await panel(page, id, true);
+async function atChapter(page, file) {
+  await page.waitForURL(url => url.origin === base.origin && url.pathname === new URL(file, base).pathname);
+  assert.equal(await page.locator('main h1').count(), 1, `${file} must open as its own document`);
+  assert.equal(await page.locator('section[data-panel]').count(), 0);
+}
+
+async function openFromContents(page, file) {
+  await page.goto(base.href);
+  const link = contentsLink(page, file);
+  assert.equal(await link.count(), 1, `Contents needs one entry for ${file}`);
+  assert((await link.locator('small').innerText()).trim(), `${file} needs a description in the menu`);
+  await link.click();
+  await atChapter(page, file);
 }
 
 async function noOverflow(page, label) {
@@ -90,64 +90,50 @@ try {
     });
     await page.goto(base.href);
     await theme(page, 'light');
-    await panel(page, 'overview');
-    assert.equal(await page.locator('#tabs').getAttribute('role'), 'tablist');
-    assert.equal(await page.locator('#tabs [role="tab"]').count(), sections.length);
+    assert.equal(await page.locator('.contents-list a').count(), chapters.length);
     await imagesLoad(page);
-
-    for (const id of sections) {
-      await select(page, id);
-      await noOverflow(page, `${width}px ${id}`);
+    for (const file of chapters) {
+      await openFromContents(page, file);
+      await noOverflow(page, `${width}px ${file}`);
     }
 
-    await page.goto(new URL('#learn-financial-security', base).href);
-    await panel(page, 'learn-financial-security');
-    await page.getByRole('link', { name: 'Open the video guide' }).click();
-    await page.waitForURL(new URL('learn-financial-security.html', base).href);
-    assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Learn Financial Security');
+    // Previous/next links are keyboard accessible and create native browser history.
+    await openFromContents(page, 'overview.html');
+    const next = page.locator('nav.book-pager a[data-turn="next"]');
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await atChapter(page, 'projects.html');
     await page.goBack();
-    await panel(page, 'learn-financial-security');
+    await atChapter(page, 'overview.html');
+    await page.goForward();
+    await atChapter(page, 'projects.html');
+    await page.locator('nav.book-pager a[data-turn="prev"]').click();
+    await atChapter(page, 'overview.html');
 
-    // Keyboard focus, wraparound, Home/End, and native vertical scrolling.
-    await select(page, 'overview');
-    await page.keyboard.press('ArrowRight'); await panel(page, 'projects', true);
-    await page.keyboard.press('ArrowLeft'); await panel(page, 'overview', true);
-    await page.keyboard.press('ArrowLeft'); await panel(page, 'contact', true);
-    await page.keyboard.press('Home'); await panel(page, 'overview', true);
-    await page.keyboard.press('End'); await panel(page, 'contact', true);
-    await page.keyboard.press('Home'); await panel(page, 'overview', true);
-    await page.evaluate(() => {
-      window.__verticalKeys = [];
-      document.addEventListener('keydown', event => {
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') window.__verticalKeys.push({ key: event.key, prevented: event.defaultPrevented });
-      });
-    });
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowUp');
-    await panel(page, 'overview', true);
-    assert.deepEqual(await page.evaluate(() => window.__verticalKeys), [
-      { key: 'ArrowDown', prevented: false }, { key: 'ArrowUp', prevented: false }
-    ], 'Horizontal tab navigation must preserve vertical scrolling');
-
-    // Verify same-document history and legacy deep links without timing races.
-    await select(page, 'projects');
-    await select(page, 'medium');
-    await page.goBack(); await panel(page, 'projects');
-    await page.goForward(); await panel(page, 'medium');
-    for (const [hash, id] of Object.entries({ notes: 'medium', 'wallet-resources': 'medium', credentials: 'certifications', about: 'overview', home: 'overview' })) {
+    // Old section URLs still take visitors to the corresponding new chapter.
+    const aliases = {
+      overview: 'overview.html', about: 'overview.html', home: 'overview.html', projects: 'projects.html',
+      medium: 'writing.html', notes: 'writing.html', 'wallet-resources': 'writing.html',
+      certifications: 'credentials.html', credentials: 'credentials.html', expertise: 'expertise.html',
+      'learn-financial-security': 'learn-financial-security.html', resume: 'resume.html', contact: 'contact.html'
+    };
+    for (const [hash, file] of Object.entries(aliases)) {
       await page.goto(new URL('#' + hash, base).href);
-      await panel(page, id);
+      await atChapter(page, file);
+      if (hash === 'wallet-resources') {
+        assert.equal(new URL(page.url()).hash, '#wallet-resources');
+        assert.equal(await page.locator('#wallet-resources').count(), 1);
+      }
     }
-    await page.goto(new URL('#certifications', base).href);
-    await panel(page, 'certifications');
-    assert.equal(await page.locator('#certifications .cert-card:visible').count(), profile.certifications.length);
-    assert.equal(await page.locator('#certifications .cert-expired').count(), profile.certifications.filter(c => c.expired).length);
+    await page.goto(new URL('credentials.html', base).href);
+    assert.equal(await page.locator('.cert-card:visible').count(), profile.certifications.length);
+    assert.equal(await page.locator('.cert-expired').count(), profile.certifications.filter(c => c.expired).length);
     const aiCount = profile.certifications.filter(c => c.category === 'AI').length;
     await page.locator('#filters [data-filter="AI"]').click();
-    assert.equal(await page.locator('#certifications .cert-card:visible').count(), aiCount);
+    assert.equal(await page.locator('.cert-card:visible').count(), aiCount);
     assert.equal(await page.locator('#filters [data-filter="AI"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#filters [data-filter="All"]').click();
-    assert.equal(await page.locator('#certifications .cert-card:visible').count(), profile.certifications.length);
+    assert.equal(await page.locator('.cert-card:visible').count(), profile.certifications.length);
 
     await page.locator('#theme').click(); await theme(page, 'dark');
     await page.reload(); await theme(page, 'dark');
@@ -160,7 +146,7 @@ try {
       await theme(page, 'light');
       await imagesLoad(page);
       await noOverflow(page, `${width}px ${file}`);
-      assert.equal(await page.locator('main h1, .hero h1').count(), 1, `${file} needs a clear page heading`);
+      assert.equal(await page.locator('main h1').count(), 1, `${file} needs a clear page heading`);
     }
 
     // Inspect important reading journeys in both palettes at a narrow and wide width.
@@ -169,20 +155,18 @@ try {
         await page.goto(base.href);
         if ((await page.locator('html').getAttribute('data-theme')) !== palette) await page.locator('#theme').click();
         await theme(page, palette);
-        for (const id of ['overview', 'medium', 'certifications']) {
-          checkName = `axe-${width}-${palette}-${id}`;
-          await select(page, id);
-          await accessibility(page, `${width}-${palette}-${id}`);
+        for (const file of ['index.html', 'overview.html', 'writing.html', 'credentials.html']) {
+          checkName = `axe-${width}-${palette}-${file}`;
+          await page.goto(new URL(file, base).href);
+          await theme(page, palette);
+          await accessibility(page, `${width}-${palette}-${file}`);
         }
-        await page.goto(new URL('writing.html', base).href);
-        await theme(page, palette);
-        await accessibility(page, `${width}-${palette}-writing`);
       }
     }
 
     await page.goto(base.href);
     if ((await page.locator('html').getAttribute('data-theme')) !== 'light') await page.locator('#theme').click();
-    await theme(page, 'light'); await panel(page, 'overview');
+    await theme(page, 'light');
     assert.equal(await page.locator('#repo-grid,#refresh-repos').count(), 0);
     assert.deepEqual(failures, [], 'JavaScript and same-origin resource failures');
     await page.screenshot({ path: new URL(`frost-royal-${width}.png`, artifacts).pathname, fullPage: true, animations: 'disabled' });
@@ -190,24 +174,55 @@ try {
     console.log(`PASS viewport ${width}px: navigation, keyboard, history, themes, credentials and all page layouts`);
   }
 
+  // Drag from a paper edge with normal motion. A short drag must put the leaf back.
+  checkName = 'page-turn-gesture';
+  const motionContext = await browser.newContext({ viewport: { width: 1100, height: 900 }, reducedMotion: 'no-preference' });
+  const motionPage = currentPage = await motionContext.newPage();
+  await motionPage.goto(base.href);
+  const edge = await motionPage.locator('.book-surface').evaluate(surface => {
+    const rect = surface.getBoundingClientRect();
+    const x = rect.right - 6;
+    for (let y = Math.max(0, rect.top) + 18; y < Math.min(rect.bottom, innerHeight) - 18; y += 12) {
+      const el = document.elementFromPoint(x, y);
+      if (el && surface.contains(el) && !el.closest('a, button, input, select, video')) return { x, y };
+    }
+    throw new Error('Could not find a draggable right page edge');
+  });
+  for (const distance of [24, 150]) {
+    await motionPage.mouse.move(edge.x, edge.y);
+    await motionPage.mouse.down();
+    await motionPage.mouse.move(edge.x - distance, edge.y, { steps: 6 });
+    await motionPage.locator('.page-turn-canvas[aria-hidden="true"]').waitFor({ state: 'visible' });
+    await motionPage.mouse.up();
+    if (distance === 24) {
+      await motionPage.locator('.page-turn-canvas').waitFor({ state: 'detached' });
+      assert.equal(motionPage.url(), base.href, 'Releasing a short drag should leave the current page open');
+    }
+  }
+  await atChapter(motionPage, 'overview.html');
+  await motionPage.locator('nav.book-pager a[data-turn="next"]').click();
+  await atChapter(motionPage, 'projects.html');
+  await motionContext.close(); currentPage = null;
+  console.log('PASS animated link, partial-drag cancellation and forward page turn');
+
   // Progressive enhancement: all content and links must work without scripts.
   checkName = 'without-javascript';
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   const page = currentPage = await context.newPage();
   await page.goto(base.href);
-  assert.equal(await page.locator('section[data-panel]:visible').count(), sections.length);
-  assert.equal(await page.locator('#tabs [role="tab"]').count(), 0);
+  assert.equal(await page.locator('.contents-list a:visible').count(), chapters.length);
   assert.equal(await page.locator('#theme:visible').count(), 0);
-  assert.equal(await page.locator('#filters:visible').count(), 0);
-  for (const id of sections) {
-    const link = page.locator(`#tabs a[data-tab="${id}"]`);
-    assert.equal(await link.evaluate(el => el.tabIndex), 0, `${id} link must be keyboard accessible without scripting`);
+  for (const file of chapters) {
+    await page.goto(base.href);
+    const link = contentsLink(page, file);
+    assert.equal(await link.evaluate(el => el.tabIndex), 0, `${file} must be keyboard accessible without scripting`);
     await link.focus();
     await page.keyboard.press('Enter');
-    await page.waitForURL(url => url.hash === '#' + id);
-    assert(await page.locator('#' + id).isVisible());
+    await atChapter(page, file);
+    assert.equal(await page.locator('#theme:visible, #filters:visible').count(), 0, 'Script-only controls must be hidden');
+    if (file === 'credentials.html') assert.equal(await page.locator('.cert-card:visible').count(), profile.certifications.length);
+    await noOverflow(page, `390px without JavaScript: ${file}`);
   }
-  await noOverflow(page, '390px without JavaScript');
   await context.close(); currentPage = null;
   console.log('PASS without JavaScript: all sections, focusable section links and no dead controls');
 } catch (error) {

@@ -1,112 +1,33 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>@@HEAD@@</head>
-<body>
+<body class="book-site home-view" data-next-page="/overview.html">
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 @@HEADER@@
-<section class="hero glass" aria-label="Professional introduction">
-  <img class="portrait" src="/assets/portrait.webp" alt="Tamilselvan Ramalingam" width="120" height="120" fetchpriority="high" decoding="async">
-  <div class="hero-copy">
-    <p class="eyebrow">Mobile engineering · Quality · Delivery</p>
-    <h1>Tamilselvan Ramalingam<span class="accent" aria-hidden="true">.</span></h1>
-    <p class="role">Engineering Delivery Lead</p>
-    <p class="summary">Building reliable mobile experiences, thoughtful automation and practical AI workflows.</p>
-  </div>
-  <div class="hero-actions">
-    <a class="btn primary" href="#projects" data-go="projects">Explore my work</a>
-    <a class="btn" href="https://www.linkedin.com/in/adroittamil/" rel="me">Connect on LinkedIn</a>
-  </div>
-</section>
-<nav id="tabs" class="tabs glass" aria-label="Portfolio sections">@@TABS@@</nav>
 <main id="main" tabindex="-1">
-  <span id="home" class="alias"></span><span id="about" class="alias"></span>
-  <section id="overview" class="panel glass" data-panel aria-labelledby="overview-heading">
-    <div class="panel-head">
-      <div><p class="eyebrow">Engineering with purpose</p><h2 id="overview-heading">Experience meets curiosity.</h2><p>Mobile systems, dependable delivery and ideas worth sharing.</p></div>
-      <a class="text-link" href="/resume.html">View professional profile</a>
-    </div>
-    <div class="metrics" role="group" aria-label="Portfolio at a glance">
-      <div class="metric"><strong>@@EXPERIENCE@@</strong><span>Years in engineering</span></div>
-      <div class="metric"><strong>@@PROJECT_COUNT@@</strong><span>Project explorations</span></div>
-      <div class="metric"><strong>@@CERT_COUNT@@</strong><span>Earned credentials</span></div>
-      <div class="metric"><strong>@@STORY_COUNT@@</strong><span>Published stories</span></div>
-    </div>
-    <div class="overview-grid">
-      <article class="mini personal-card">
-        <img class="bay" src="/assets/travel.webp" alt="Tamilselvan on San Francisco Bay with the Golden Gate Bridge in the background" width="850" height="638" decoding="async">
-        <div><p class="eyebrow">Beyond the code</p><h3>Always exploring.</h3><p>My work connects mobile architecture, quality strategy and engineering delivery. Independent projects and technical writing keep that curiosity moving.</p></div>
-      </article>
-      <article class="mini feature-card royal-card">
-        <p class="eyebrow">Featured project</p><h3>PavilionOps</h3><p>Bringing cricket club operations, match workflows and player insights into one project.</p>
-        <a class="text-link" href="/pavilionops.html">Explore PavilionOps</a>
-      </article>
-      <article class="mini feature-card">
-        <p class="eyebrow">Featured reading</p><h3>Behind the tap.</h3><p>A closer look at digital wallet security and payment tokenization.</p>
-        <a class="text-link" href="/wallet-security.html">Read the wallet security guide</a>
-      </article>
-      <article class="mini feature-card">
-        <p class="eyebrow">Engineering practice</p><h3>Quality by design.</h3><p>Native UI automation, service virtualization and useful feedback in delivery pipelines.</p>
-        <a class="text-link" href="/mobile-framework.html">Explore mobile quality architecture</a>
-      </article>
-      <article class="mini feature-card">
-        <p class="eyebrow">Continuous learning</p><h3>Keep asking. Keep building.</h3><p>Credentials across AI, cloud, Java, DevOps, observability and middleware.</p>
-        <a class="text-link" href="#certifications" data-go="certifications">View all credentials</a>
-      </article>
-    </div>
-  </section>
-  <section id="projects" class="panel glass" data-panel aria-labelledby="projects-heading">
-    <div class="panel-head"><div><p class="eyebrow">Selected work</p><h2 id="projects-heading">Projects &amp; explorations</h2><p>Independent work across mobile products, engineering quality and AI tools.</p></div></div>
-    <div class="grid project-grid">@@PROJECTS@@</div>
-    <p class="section-note">These pages describe project scope and engineering interests. Release availability is listed only when verified.</p>
-  </section>
-  <span id="notes" class="alias"></span>
-  <section id="medium" class="panel glass" data-panel aria-labelledby="medium-heading">
-    <div class="panel-head"><div><p class="eyebrow">Ideas in public</p><h2 id="medium-heading">Published on Medium</h2><p>Payment architecture, technology and perspectives on an engineering career.</p></div><a class="btn" href="/writing.html">Explore the writing archive</a></div>
-    <div class="grid story-grid">@@STORIES@@</div>
-    <article id="wallet-resources" class="mini resource-banner">
-      <div class="resource-symbol" aria-hidden="true">@@WALLET_ICON@@</div>
-      <div><p class="eyebrow">Read · Watch · Explore</p><h3>Digital wallet security, explained.</h3><p>The companion guide brings the article, short video and 13-slide presentation together.</p></div>
-      <a class="btn primary" href="/wallet-security.html">Open the learning guide</a>
-    </article>
-    <p class="section-note"><a href="https://medium.com/@adroittamil" rel="me">Follow Tamil Ram on Medium</a> for new publications, or <a href="/feed.xml">subscribe to this site's article feed</a>.</p>
-  </section>
-  <section id="learn-financial-security" class="panel glass" data-panel aria-labelledby="learn-financial-security-heading">
-    <div class="panel-head">
-      <div><h2 id="learn-financial-security-heading">Learn Financial Security</h2><p>Watch Pikachu and Lucario explore how to protect an account, confirm a payment and check a transfer that times out.</p></div>
-      <a class="btn primary" href="/learn-financial-security.html">Open the video guide</a>
-    </div>
-  </section>
-  <span id="credentials" class="alias"></span>
-  <section id="certifications" class="panel glass" data-panel aria-labelledby="certifications-heading">
-    <div class="panel-head"><div><p class="eyebrow">A habit of learning</p><h2 id="certifications-heading">Licenses &amp; certifications</h2><p id="credential-count" role="status">@@CERT_COUNT@@ earned certifications and course credentials</p></div><a class="btn" href="https://www.linkedin.com/in/adroittamil/details/certifications/">View credentials on LinkedIn</a></div>
-    <div class="filter-row js-only" id="filters" role="group" aria-label="Filter credentials by topic">@@FILTERS@@</div>
-    <div class="grid cert-grid">@@CERTS@@</div>
-    <p class="section-note">Original issuers and known expiration dates are retained. An earned credential does not imply that every certification remains active.</p>
-  </section>
-  <section id="expertise" class="panel glass" data-panel aria-labelledby="expertise-heading">
-    <div class="panel-head"><div><p class="eyebrow">How I approach engineering</p><h2 id="expertise-heading">From architecture to delivery.</h2><p>Technical depth across platforms, quality and developer experience.</p></div></div>
-    <div class="grid">@@SKILLS@@</div>
-    <div class="section-heading"><h3>Architecture notes</h3><p>Practical principles behind the work.</p></div>
-    <div class="notes-list">@@NOTES@@</div>
-  </section>
-  <section id="resume" class="panel glass" data-panel aria-labelledby="resume-heading">
-    <div class="panel-head"><div><p class="eyebrow">Professional profile</p><h2 id="resume-heading">Engineering delivery leadership.</h2><p>@@EXPERIENCE@@ years of experience across mobile engineering and quality strategy.</p></div><a class="btn primary" href="/resume.html">Open printable profile</a></div>
-    <div class="grid">
-      <article class="mini"><h3>Areas of focus</h3><ul class="clean-list"><li>Mobile architecture and development</li><li>Quality architecture and delivery practices</li><li>Native automation, service virtualization and contract testing</li><li>Visual quality, CI/CD and developer experience</li></ul></article>
-      <article class="mini"><h3>Learning put into practice</h3><p>@@CERT_COUNT@@ listed credentials spanning AI, cloud, Java, DevOps, observability and middleware, alongside @@PROJECT_COUNT@@ independent project explorations.</p><a class="text-link" href="/resume.html">Read the complete professional overview</a></article>
-    </div>
-    <p class="section-note">This is a professional overview. For more professional background, visit <a href="https://www.linkedin.com/in/adroittamil/">LinkedIn</a>.</p>
-  </section>
-  <section id="contact" class="panel glass" data-panel aria-labelledby="contact-heading">
-    <div class="panel-head"><div><p class="eyebrow">Start a conversation</p><h2 id="contact-heading">Let's compare notes.</h2><p>Mobile platforms, engineering leadership, quality architecture or a thoughtful technical idea.</p></div></div>
-    <div class="grid contact-grid">
-      <article class="mini royal-card"><h3>Connect professionally</h3><p>Find my professional background and get in touch on LinkedIn.</p><a class="btn" href="https://www.linkedin.com/in/adroittamil/" rel="me">Connect on LinkedIn</a></article>
-      <article class="mini"><h3>Read &amp; follow</h3><p>Follow my writing on technology, security and engineering careers.</p><a class="btn" href="https://medium.com/@adroittamil" rel="me">Follow on Medium</a></article>
-      <article class="mini"><h3>Developer profile</h3><p>Visit my public developer profile for more about my engineering interests.</p><a class="btn" href="https://github.com/adroittamil" rel="me">Visit GitHub profile</a></article>
-    </div>
-    <div class="share-row js-only"><button class="btn" data-share type="button">@@SHARE_ICON@@ Share this portfolio</button><span class="share-feedback" role="status"></span></div>
-  </section>
+  <div class="book-surface opening-spread">
+    <section class="title-leaf" aria-labelledby="book-title">
+      <p class="page-heading"><span class="rule-mark" aria-hidden="true"></span>Personal portfolio</p>
+      <div class="title-block">
+        <h1 id="book-title">Engineering<br><em>Slambook</em></h1>
+        <p class="cover-intro">My notes on building mobile apps, testing what matters, and leading engineering teams.</p>
+      </div>
+      <figure class="snapshot">
+        <img src="/assets/travel.webp" width="850" height="638" fetchpriority="high" alt="Tamilselvan on San Francisco Bay with the Golden Gate Bridge behind him">
+        <figcaption>San Francisco Bay</figcaption>
+      </figure>
+      <div class="leaf-footer"><span>Tamilselvan Ramalingam</span><span aria-hidden="true">i</span></div>
+    </section>
+    <nav id="contents" class="index-leaf" aria-labelledby="contents-heading">
+      <div class="ribbon" aria-hidden="true"></div>
+      <p class="page-heading">Chapter index</p>
+      <h2 id="contents-heading">Table of contents</h2>
+      <ol class="contents-list">@@CONTENTS@@</ol>
+      <div class="leaf-footer"><span>Eight chapters</span><span aria-hidden="true">ii</span></div>
+    </nav>
+  </div>
+  @@PAGER@@
 </main>
 @@FOOTER@@
 </div>
