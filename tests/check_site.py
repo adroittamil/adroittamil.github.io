@@ -32,10 +32,17 @@ class Page(HTMLParser):
         self.structured_data = []
         self._in_title = False
         self._json_buffer = None
+        self.cover_text = []
+        self.cover_elements = []
+        self._cover_sections = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.elements.append((tag, a))
+        if tag == 'section' and (self._cover_sections or 'title-leaf' in a.get('class', '').split()):
+            self._cover_sections += 1
+        if self._cover_sections:
+            self.cover_elements.append((tag, a))
         self.counts[tag] += 1
         if 'id' in a:
             assert a['id'] not in self.ids, f'{self.name}: duplicate ID {a["id"]}'
@@ -73,12 +80,16 @@ class Page(HTMLParser):
             self._json_buffer = ''
 
     def handle_data(self, data):
+        if self._cover_sections:
+            self.cover_text.append(data)
         if self._in_title:
             self.title += data
         if self._json_buffer is not None:
             self._json_buffer += data
 
     def handle_endtag(self, tag):
+        if tag == 'section' and self._cover_sections:
+            self._cover_sections -= 1
         if tag == 'video':
             self._active_video = None
         if tag == 'title':
@@ -167,6 +178,20 @@ for script in (ROOT / 'assets').glob('*.js'):
 print(f'PASS: {len(certifications)} credentials, {expired_count} historical expirations, and repository-dashboard removal')
 
 home = pages['index.html']
+cover_copy = (
+    'Mobile engineering · Quality · Delivery',
+    'Tamilselvan Ramalingam',
+    'Engineering Delivery Lead',
+    'Building reliable mobile experiences, thoughtful automation and practical AI workflows.',
+    'Engineering with purpose',
+    'Experience meets curiosity.',
+    'Mobile systems, dependable delivery and ideas worth sharing.',
+)
+cover_text = ' '.join(' '.join(home.cover_text).split())
+assert cover_text == ' '.join(cover_copy), 'Opening leaf must present just the approved profile text in order'
+assert not any(tag == 'figcaption' for tag, _ in home.cover_elements), 'Opening photo must have no caption'
+cover_images = [attrs for tag, attrs in home.cover_elements if tag == 'img']
+assert len(cover_images) == 1 and cover_images[0]['src'].lstrip('/') == profile['photos']['travel'].lstrip('/'), 'Keep the original opening photo'
 assert home.with_class('contents-list'), 'Home needs a table of contents'
 assert not any('data-panel' in a for _, a in home.elements), 'Chapters should be standalone documents'
 assert set(CHAPTER_PAGES) <= pages.keys(), 'A chapter document is missing'

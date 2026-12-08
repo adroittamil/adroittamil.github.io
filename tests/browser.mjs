@@ -92,6 +92,11 @@ try {
     await theme(page, 'light');
     assert.equal(await page.locator('.contents-list a').count(), chapters.length);
     await imagesLoad(page);
+    const fullPhoto = await page.locator('.title-leaf img').evaluate(image => {
+      const renderedHeight = image.clientWidth * image.naturalHeight / image.naturalWidth;
+      return image.clientWidth > 0 && image.clientHeight > 0 && (getComputedStyle(image).objectFit === 'contain' || Math.abs(renderedHeight - image.clientHeight) < 2);
+    });
+    assert(fullPhoto, `${width}px: the complete original photo should fit in the opening leaf`);
     for (const file of chapters) {
       await openFromContents(page, file);
       await noOverflow(page, `${width}px ${file}`);

@@ -272,7 +272,7 @@ def build_home():
     for index, chapter in enumerate(CHAPTERS, 1):
         rows.append(f'''<li><a id="{chapter.slug}" data-legacy="{esc(chapter.aliases)}" href="{chapter.url}" data-turn="next" data-page-title="{esc(chapter.label)}">
 <span class="chapter-number" aria-hidden="true">{index:02d}</span><span class="entry-copy"><strong>{esc(chapter.label)}</strong><small>{esc(chapter.summary)}</small></span><span class="entry-glyph" aria-hidden="true">{icon("next")}</span></a></li>''')
-    head = metadata(NAME + " | Engineering Slambook", "Open Tamilselvan Ramalingam’s engineering portfolio, from Android projects and mobile quality architecture to writing, credentials and lessons on payment security.", "/", "ProfilePage", {"@id": BASE + "/#person"})
+    head = metadata(NAME + " | Mobile Engineering, Quality & Delivery", "Open Tamilselvan Ramalingam’s engineering portfolio, from Android projects and mobile quality architecture to writing, credentials and lessons on payment security.", "/", "ProfilePage", {"@id": BASE + "/#person"})
     write_page("index.html", render_template("dashboard", HEAD=head, HEADER=header(home=True), FOOTER=footer(),
                                              CONTENTS="\n".join(rows), PAGER=pager()))
 

@@ -99,7 +99,7 @@ html[data-theme="dark"] .book-site {
   color: var(--blue);
 }
 .rule-mark { width: 28px; border-top: 2px solid currentColor; }
-.title-block { margin-block: clamp(29px, 3.5vw, 48px) 0; }
+.title-block { margin-block: clamp(21px, 2.5vw, 32px) 0; }
 .title-block h1, .index-leaf h2, .chapter-leaf :is(h1, h2, h3) {
   color: var(--ink);
   font-family: var(--book-serif);
@@ -107,24 +107,53 @@ html[data-theme="dark"] .book-site {
 }
 .title-block h1 {
   margin: 0;
-  font-size: clamp(3.05rem, 5.85vw, 5.25rem);
-  letter-spacing: -.06em;
+  font-size: clamp(3rem, 5.1vw, 4.45rem);
   line-height: .98;
+  letter-spacing: -.055em;
+  overflow-wrap: normal;
+  word-break: normal;
 }
-.title-block h1 em { color: var(--blue); font-weight: 400; }
+.cover-role {
+  display: block;
+  margin-top: .9rem;
+  color: var(--blue);
+  font-size: clamp(.94rem, 1.35vw, 1.12rem);
+  font-weight: 650;
+}
 .cover-intro {
-  max-width: 35ch;
-  margin: 1.1rem 0 0;
+  max-width: 42ch;
+  margin: .45rem 0 0;
   color: var(--sub);
   font-size: clamp(.94rem, 1.25vw, 1.05rem);
   line-height: 1.55;
 }
+.purpose-note {
+  max-width: 42ch;
+  margin-top: clamp(20px, 2vw, 28px);
+  padding-top: 14px;
+  border-top: 1px solid var(--paper-line);
+}
+.purpose-label {
+  margin: 0 0 .28rem;
+  color: var(--blue);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.purpose-note h2 {
+  margin: 0 0 .32rem;
+  color: var(--ink);
+  font: italic 500 clamp(1.33rem, 2.3vw, 1.8rem)/1.16 var(--book-serif);
+  letter-spacing: -.025em;
+}
+.purpose-copy { margin: 0; color: var(--sub); font-size: .94rem; line-height: 1.45; }
 .snapshot {
   position: relative;
-  width: min(79%, 305px);
-  margin: auto auto auto 5%;
-  padding: 8px 8px 3px;
-  transform: rotate(-4deg);
+  width: min(75%, 265px);
+  margin: 28px auto 12px 5%;
+  padding: 7px;
+  transform: rotate(-3deg);
   border: 1px solid #dae1eb;
   background: #fff;
   box-shadow: 0 9px 15px -6px rgb(20 39 71 / .35), 1px 1px 3px rgb(23 47 79 / .13);
@@ -136,18 +165,12 @@ html[data-theme="dark"] .book-site {
   left: 35%;
   top: -10px;
   width: 31%;
-  height: 23px;
+  height: 16px;
   transform: rotate(3deg);
   background: repeating-linear-gradient(130deg, rgb(167 192 221 / .23) 0 2px, transparent 2px 4px), rgb(210 227 244 / .77);
   clip-path: polygon(1% 3%,98% 0,100% 12%,97% 22%,100% 32%,98% 43%,100% 55%,97% 70%,100% 82%,98% 98%,0 100%,2% 87%,0 77%,2% 66%,0 55%,2% 40%,0 29%,2% 15%);
 }
-.snapshot img { width: 100%; height: auto; }
-.snapshot figcaption {
-  padding: .48rem .25rem .36rem;
-  color: #344d79;
-  font: italic 1.04rem/1.12 var(--book-serif);
-  text-align: center;
-}
+.snapshot img { display: block; width: 100%; height: auto; object-fit: contain; }
 .leaf-footer {
   display: flex;
   justify-content: space-between;
@@ -265,8 +288,7 @@ html[data-theme="dark"] .book-site {
 .chapter-leaf .project-card h3, .chapter-leaf .story-card h3 { font-size: 1.55rem; }
 
 @media (min-width: 801px) {
-  .title-leaf .snapshot { margin-top: max(34px, 2.5vw); margin-bottom: max(32px, 2.3vw); }
-  .title-leaf .leaf-footer { margin-top: auto; }
+  .title-leaf .snapshot { align-self: flex-start; }
 }
 @media (max-width: 1000px) {
   .book-site .wrap { width: calc(100% - 40px); }
@@ -280,18 +302,20 @@ html[data-theme="dark"] .book-site {
   .title-leaf, .index-leaf { padding: 26px clamp(20px, 5vw, 36px) 21px; }
   .title-leaf {
     display: grid;
-    grid-template-columns: minmax(0,1.3fr) minmax(0,.7fr);
-    column-gap: 20px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+    grid-template-areas: "label label" "profile photo" "purpose purpose";
+    gap: 16px 24px;
     align-items: center;
     background-image: repeating-linear-gradient(0deg, transparent 0 26px, rgb(106 136 188 / .08) 26px 27px);
   }
-  .title-leaf .page-heading, .title-leaf .leaf-footer { grid-column: 1 / -1; }
-  .title-block { margin-block: 19px 21px; }
-  .title-block h1 { font-size: clamp(2.7rem, 7.9vw, 4.35rem); }
-  .cover-intro { margin-top: .8rem; font-size: .92rem; }
-  .snapshot { width: 100%; margin: 5px 0 14px; padding: 5px 5px 1px; }
-  .snapshot figcaption { font-size: .9rem; }
-  .snapshot::before { height: 17px; top: -7px; }
+  .title-leaf .page-heading { grid-area: label; }
+  .title-block { grid-area: profile; margin: 0; }
+  .title-block h1 { font-size: clamp(2.4rem, 7.6vw, 3.7rem); }
+  .cover-role { margin-top: .55rem; }
+  .cover-intro { font-size: .92rem; }
+  .purpose-note { grid-area: purpose; max-width: none; margin-top: 0; padding-top: 12px; }
+  .snapshot { grid-area: photo; width: 100%; margin: 4px 0; padding: 5px; }
+  .snapshot::before { height: 12px; top: -8px; }
   .index-leaf { border-top: 2px solid var(--paper-edge); background-image: linear-gradient(var(--gutter), transparent 5px); }
   .index-leaf h2 { margin-block: .34rem .74rem; }
   .contents-list a { min-height: 57px; grid-template-columns: 1.65rem minmax(0,1fr) 1.1rem; }
@@ -307,11 +331,20 @@ html[data-theme="dark"] .book-site {
   .book-site .brand small { font-size: .65rem; }
   .book-site .logo { width: 32px; height: 36px; font-size: 1.08rem; }
   .book-site .icon-btn { width: 34px; height: 34px; }
-  .title-leaf { grid-template-columns: minmax(0,1.45fr) minmax(0,.78fr); column-gap: 10px; }
+  .title-leaf {
+    grid-template-columns: minmax(0,1.45fr) minmax(0,.75fr);
+    grid-template-areas: "label label" "profile profile" "purpose photo";
+    gap: 14px 12px;
+  }
+  .title-leaf .page-heading { font-size: .61rem; letter-spacing: .065em; gap: .5rem; }
+  .title-leaf .rule-mark { width: 18px; flex: none; }
+  .purpose-note { border: 0; padding: 0; }
+  .purpose-label { letter-spacing: .06em; font-size: .61rem; }
+  .purpose-note h2 { font-size: 1.23rem; }
+  .purpose-copy { font-size: .81rem; }
   .title-leaf, .index-leaf { padding-inline: 17px; }
-  .title-block h1 { font-size: clamp(2rem, 8vw, 2.65rem); }
-  .cover-intro { font-size: .82rem; }
-  .snapshot figcaption { font-size: .74rem; }
+  .title-block h1 { font-size: clamp(2.35rem, 10vw, 3rem); }
+  .cover-intro { font-size: .86rem; }
   .leaf-footer { font-size: .56rem; }
   .contents-list a { grid-template-columns: 1.35rem minmax(0,1fr) .95rem; gap: .37rem; }
   .book-site .chapter-leaf { padding-inline: 17px; border-inline-start-width: 4px; }

@@ -2,7 +2,7 @@
 
 Public portfolio: **https://adroittamil.github.io/**
 
-A Light Frost and Royal Blue slambook with a descriptive table of contents, eight chapters,
+A book-style portfolio in Light Frost and Royal Blue with a descriptive table of contents, eight chapters,
 independent project pages, published Medium writing, credentials and learning resources.
 The site is static HTML, CSS and small JavaScript enhancements. Visitors do not need a
 framework download, account, third-party font service or analytics script.
@@ -10,7 +10,7 @@ framework download, account, third-party font service or analytics script.
 ## Content and design
 
 - Eight individually addressable chapters: Overview, Projects, Medium, Learn Financial Security, Credentials, Expertise, Résumé and Contact.
-- The opening spread pairs a title page and travel photograph with the chapter index. Follow a contents entry, use the previous/next links, or drag a paper edge to turn a page. Links work with JavaScript disabled. Reduced-motion preferences skip the animation.
+- The opening spread pairs Tamilselvan’s professional introduction and photograph with the chapter index. Follow a contents entry, use the previous/next links, or drag a paper edge to turn a page. Links work with JavaScript disabled. Reduced-motion preferences skip the animation.
 - Four substantive project pages explain purpose, audience, scope and engineering questions.
 - Two currently visible public Medium stories, with verified titles, dates and reading times.
 - A standalone writing archive and Atom publication feed.
