@@ -32,17 +32,20 @@ class Page(HTMLParser):
         self.structured_data = []
         self._in_title = False
         self._json_buffer = None
-        self.cover_text = []
-        self.cover_elements = []
-        self._cover_sections = 0
+        self.primary_links = []
+        self._in_primary = False
+        self.main_text = []
+        self._in_main = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.elements.append((tag, a))
-        if tag == 'section' and (self._cover_sections or 'title-leaf' in a.get('class', '').split()):
-            self._cover_sections += 1
-        if self._cover_sections:
-            self.cover_elements.append((tag, a))
+        if tag == 'nav':
+            self._in_primary = a.get('aria-label') == 'Primary'
+        if tag == 'a' and self._in_primary:
+            self.primary_links.append(a)
+        if tag == 'main':
+            self._in_main = True
         self.counts[tag] += 1
         if 'id' in a:
             assert a['id'] not in self.ids, f'{self.name}: duplicate ID {a["id"]}'
@@ -80,16 +83,18 @@ class Page(HTMLParser):
             self._json_buffer = ''
 
     def handle_data(self, data):
-        if self._cover_sections:
-            self.cover_text.append(data)
+        if self._in_main:
+            self.main_text.append(data)
         if self._in_title:
             self.title += data
         if self._json_buffer is not None:
             self._json_buffer += data
 
     def handle_endtag(self, tag):
-        if tag == 'section' and self._cover_sections:
-            self._cover_sections -= 1
+        if tag == 'nav':
+            self._in_primary = False
+        if tag == 'main':
+            self._in_main = False
         if tag == 'video':
             self._active_video = None
         if tag == 'title':
@@ -136,6 +141,11 @@ for name, page in pages.items():
         assert all(isinstance(node, dict) for node in items), f'{name}: invalid JSON-LD object'
         assert any(node.get('@context') in ('https://schema.org', 'https://schema.org/') for node in items), f'{name}: missing schema.org context'
     assert 'theme' in page.ids, f'{name}: missing theme control'
+    assert 'menu-toggle' in page.ids, f'{name}: missing mobile navigation control'
+    assert [link.get('href') for link in page.primary_links] == ['/' + slug for slug in CHAPTER_PAGES], f'{name}: primary menu must link all eight sections in order'
+    if name in CHAPTER_PAGES:
+        current = [link['href'] for link in page.primary_links if link.get('aria-current') == 'page']
+        assert current == ['/' + name], f'{name}: primary navigation must identify the open section'
     for link in page.links:
         url = urlsplit(link)
         if url.netloc and url.netloc != urlsplit(ORIGIN).netloc:
@@ -178,21 +188,27 @@ for script in (ROOT / 'assets').glob('*.js'):
 print(f'PASS: {len(certifications)} credentials, {expired_count} historical expirations, and repository-dashboard removal')
 
 home = pages['index.html']
-cover_copy = (
+assert len(home.with_class('hero')) == len(home.with_class('hero-art')) == 1, 'Missing introduction or glass artwork'
+hero_copy = (
     'Mobile engineering · Quality · Delivery',
-    'Tamilselvan Ramalingam',
+    profile['name'],
     'Engineering Delivery Lead',
     'Building reliable mobile experiences, thoughtful automation and practical AI workflows.',
-    'Engineering with purpose',
+    'Explore My Work', 'LinkedIn',
+    'Engineering with purpose.',
     'Experience meets curiosity.',
-    'Mobile systems, dependable delivery and ideas worth sharing.',
 )
-cover_text = ' '.join(' '.join(home.cover_text).split())
-assert cover_text == ' '.join(cover_copy), 'Opening leaf must present just the approved profile text in order'
-assert not any(tag == 'figcaption' for tag, _ in home.cover_elements), 'Opening photo must have no caption'
-cover_images = [attrs for tag, attrs in home.cover_elements if tag == 'img']
-assert len(cover_images) == 1 and cover_images[0]['src'].lstrip('/') == profile['photos']['travel'].lstrip('/'), 'Keep the original opening photo'
-assert home.with_class('contents-list'), 'Home needs a table of contents'
+remaining = ' '.join(' '.join(home.main_text).split())
+for phrase in hero_copy:
+    _, match, remaining = remaining.partition(phrase)
+    assert match, f'Homepage copy missing or out of order: {phrase}'
+assert profile['linkedin'] in home.links, 'Homepage needs the verified LinkedIn URL'
+featured = [attrs.get('href') for tag, attrs in home.with_class('feature-link') if tag == 'a']
+assert featured == ['/projects.html', '/writing.html', '/learn-financial-security.html'], 'Check featured destinations'
+for filename, photo in [('overview.html', 'travel'), ('resume.html', 'portrait')]:
+    assert any(tag == 'img' and attrs.get('src', '').lstrip('/') == profile['photos'][photo].lstrip('/')
+               for tag, attrs in pages[filename].elements), f'{filename}: keep the original {photo} photo'
+print('PASS: primary navigation, homepage copy and actions, featured links and profile photos')
 assert not any('data-panel' in a for _, a in home.elements), 'Chapters should be standalone documents'
 assert set(CHAPTER_PAGES) <= pages.keys(), 'A chapter document is missing'
 home_links = {urljoin('/', link) for link in home.links}
@@ -202,7 +218,7 @@ for index, chapter in enumerate(CHAPTER_PAGES):
     page = pages[chapter]
     assert page.with_class('book-pager'), f'{chapter}: missing page navigation'
     assert any(tag == 'nav' and attrs.get('aria-label') == 'Breadcrumb' for tag, attrs in page.elements), f'{chapter}: missing breadcrumb'
-    assert any(tag == 'a' and attrs.get('href') == '/' for tag, attrs in page.with_class('running-home')), f'{chapter}: breadcrumb must link to contents'
+    assert any(tag == 'a' and attrs.get('href') == '/' for tag, attrs in page.with_class('running-home')), f'{chapter}: breadcrumb must link home'
     assert any(attrs.get('aria-current') == 'page' for _, attrs in page.elements), f'{chapter}: breadcrumb must identify the current page'
     for offset, attribute in ((-1, 'data-previous-page'), (1, 'data-next-page')):
         adjacent = index + offset

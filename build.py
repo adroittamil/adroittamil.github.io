@@ -48,7 +48,18 @@ def esc(value):
 
 
 ICONS = {
-    "book": '<path d="M12 6C8 3 4 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1Zm0 0v14"/>',
+    "home": '<path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/>',
+    "arrow": '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    "external": '<path d="M5 19 19 5M6 5h13v13"/>',
+    "menu": '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    "close": '<path d="m5 5 14 14M19 5 5 19"/>',
+    "linkedin": '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.6 1h16.8A2.6 2.6 0 0 1 23 3.6v16.8a2.6 2.6 0 0 1-2.6 2.6H3.6A2.6 2.6 0 0 1 1 20.4V3.6A2.6 2.6 0 0 1 3.6 1ZM5 9h3v10H5ZM4.7 5.9a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 0 0-3.6 0ZM10 9h3v1.4a3.6 3.6 0 0 1 3.2-1.7c3.3 0 3.8 2 3.8 4.9V19h-3v-5c0-1.3-.1-2.7-1.8-2.7S13 12.7 13 14v5h-3Z"/>',
+    "phone": '<rect x="5.5" y="1.6" width="13" height="20.8" rx="2.2"/><path d="M10 3h4m-3 16.5h2"/>',
+    "layers": '<path d="m1.6 7 10.4-5 10.4 5-10.4 5zM4.6 10.6 1.6 12l10.4 5 10.4-5-3-1.4M4.6 15.6l-3 1.4L12 22l10.4-5-3-1.4"/>',
+    "chip": '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M7 .5v3M12 .5v3M17 .5v3M7 20.5v3M12 20.5v3M17 20.5v3M.5 7h3M.5 12h3M.5 17h3M20.5 7h3M20.5 12h3M20.5 17h3M7.5 15l2.6-6.3h.5l2.5 6.3m-4.5-2h3.5m3.7-4.3V15"/>',
+    "cloud": '<path d="M6 19a5 5 0 1 1 .3-10 6.5 6.5 0 0 1 12.6 1.9A4.1 4.1 0 0 1 19 19Z"/>',
+    "cube": '<path d="m12 1.5 9.2 5.1v10.8L12 22.5l-9.2-5.1V6.6Zm0 21V12m-9.2-5.4L12 12l9.2-5.4"/>',
+    "people": '<circle cx="8" cy="7" r="3.7"/><circle cx="18" cy="7" r="3.2"/><path d="M1 20c0-4.7 2.4-6.6 7-6.6s7 1.9 7 6.6Zm14.3-6a8 8 0 0 1 2.7-.4c3.5 0 5 2 5 6.4h-5"/>',
     "next": '<path d="m9 5 7 7-7 7"/>',
     "prev": '<path d="m15 5-7 7 7 7"/>',
     "moon": '<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>',
@@ -81,7 +92,7 @@ def person():
     }
 
 
-def book_asset(filename):
+def asset(filename):
     digest = sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:12]
     return f"/assets/{filename}?v={digest}"
 
@@ -119,7 +130,7 @@ def metadata(title, description, path, page_type="WebPage", entity=None, noindex
 <meta name="robots" content="{robot}">
 <meta name="theme-color" content="#e9edff">
 <link rel="canonical" href="{esc(url)}">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="{asset('icon.svg')}" type="image/svg+xml">
 <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="{esc(NAME)} — published writing">
 <meta property="og:site_name" content="{esc(NAME)} | Engineering &amp; Ideas">
 <meta property="og:type" content="website">
@@ -137,21 +148,37 @@ def metadata(title, description, path, page_type="WebPage", entity=None, noindex
 <meta name="twitter:image:alt" content="Tamilselvan Ramalingam — Engineering &amp; Ideas">
 <script type="application/ld+json">{schema}</script>
 <script src="/assets/theme-init.js"></script>
-<link rel="stylesheet" href="/assets/dashboard.css">
-<link rel="stylesheet" href="{book_asset('slambook.css')}">
-<link rel="stylesheet" href="{book_asset('page-turn.css')}">
-<script src="/assets/dashboard.js" defer></script>
-<script src="{book_asset('page-turn.js')}"></script>
+<link rel="stylesheet" href="{asset('dashboard.css')}">
+<link rel="stylesheet" href="{asset('portfolio.css')}">
+<link rel="stylesheet" href="{asset('home.css' if path == '/' else 'sections.css')}">
+<script src="{asset('dashboard.js')}" defer></script>
 '''.strip()
 
 
-def header(home=False):
-    contents = '#contents' if home else '/'
-    turn = '' if home else ' data-turn="prev"'
-
-    return f'''<header class="header">
-<a class="brand" href="/"{turn}><span class="logo" aria-hidden="true">TR.</span><span>{esc(NAME)}<small>Engineering &amp; ideas</small></span></a>
-<div class="header-actions"><a class="header-link contents-shortcut" href="{contents}"{turn}>{icon("book")}Contents</a><a class="header-link" href="{esc(PROFILE["linkedin"])}">LinkedIn</a><button id="theme" class="icon-btn js-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">{icon("moon", "moon")}{icon("sun", "sun")}</button></div>
+def header(path="/"):
+    current = path
+    if path == "/":
+        current = "/overview.html"
+    elif path in {f'/{project["slug"]}.html' for project in PROFILE["projects"]}:
+        current = "/projects.html"
+    elif path == "/wallet-security.html":
+        current = "/writing.html"
+    links = []
+    for chapter in CHAPTERS:
+        attrs = ""
+        if chapter.url == current:
+            attrs = ' aria-current="page"' if current == path else ' aria-current="location"'
+        if path == "/":
+            attrs += f' data-legacy="{esc(" ".join([chapter.slug, chapter.aliases]).strip())}"'
+        links.append(f'<a href="{chapter.url}"{attrs}>{esc(chapter.label)}</a>')
+    return f'''<header class="header" id="contents">
+<a class="brand" href="/" aria-label="AdroitTamil home"><img src="{asset('icon.svg')}" alt="" width="50" height="40">AdroitTamil</a>
+<button id="menu-toggle" class="icon-btn js-only" type="button" aria-expanded="false" aria-controls="sections" aria-label="Menu">{icon("menu", "hamburger")}{icon("close", "close")}</button>
+<nav id="sections" class="site-nav" aria-label="Primary">{"".join(links)}</nav>
+<div class="header-actions">
+<button id="theme" class="icon-btn js-only" type="button" aria-label="Switch to dark theme" aria-pressed="false">{icon("moon", "moon")}{icon("sun", "sun")}</button>
+<a class="social" href="{esc(PROFILE["linkedin"])}" rel="me" aria-label="Tamilselvan on LinkedIn">{icon("linkedin")}</a>
+</div>
 </header>'''
 
 
@@ -177,26 +204,15 @@ def turn_link(url, label, direction):
 
 
 def neighbors(chapter):
-    if chapter is None:
-        return None, CHAPTERS[0]
     index = CHAPTERS.index(chapter)
     return CHAPTERS[index - 1] if index else None, CHAPTERS[index + 1] if index + 1 < len(CHAPTERS) else None
 
 
-def pager(chapter=None):
+def pager(chapter):
     previous, following = neighbors(chapter)
-    links = []
-    if chapter:
-        links.append(turn_link(previous.url if previous else "/", "Previous · " + (previous.label if previous else "Contents"),
-                               "prev"))
-    else:
-        links.append('<span class="pager-location js-only">Drag a page edge to turn</span>')
-    if following:
-        label = ("Next · " if chapter else "Open chapter 01 · ") + following.label
-        links.append(turn_link(following.url, label, "next"))
-    else:
-        links.append(turn_link("/", "Return to contents", "next"))
-    return '<nav class="book-pager" aria-label="Turn pages">' + "".join(links) + '</nav>'
+    previous_link = turn_link(previous.url if previous else "/", "Previous · " + (previous.label if previous else "Home"), "prev")
+    next_link = turn_link(following.url if following else "/", "Next · " + following.label if following else "Return home", "next")
+    return f'<nav class="book-pager" aria-label="Adjacent sections">{previous_link}{next_link}</nav>'
 
 
 def document(filename, title, description, body, page_type="WebPage", entity=None, noindex=False, breadcrumb=None, stylesheet=None):
@@ -211,7 +227,7 @@ def document(filename, title, description, body, page_type="WebPage", entity=Non
         previous, following = neighbors(chapter)
         route_attributes = f' data-previous-page="{previous.url if previous else "/"}" data-next-page="{following.url if following else "/"}"'
         chapter_nav = pager(chapter)
-        position = f'Chapter {CHAPTERS.index(chapter) + 1:02d} / {len(CHAPTERS):02d}'
+        position = f'Section {CHAPTERS.index(chapter) + 1:02d} / {len(CHAPTERS):02d}'
         crumb = chapter.label
     else:
         position = "Companion page"
@@ -219,10 +235,10 @@ def document(filename, title, description, body, page_type="WebPage", entity=Non
     content = f'''<!doctype html>
 <html lang="en" data-theme="light">
 <head>{assets}</head>
-<body class="book-site chapter-view"{route_attributes}><a class="skip" href="#main">Skip to content</a><div class="wrap">
-{header()}
-<main id="main" class="document book-surface chapter-leaf" tabindex="-1">
-<div class="running-head"><nav aria-label="Breadcrumb"><a href="/" class="running-home" data-turn="prev">{icon("book")} Contents</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(crumb)}</span></nav><span class="chapter-position">{position}</span></div>
+<body class="chapter-view"{route_attributes}><a class="skip" href="#main">Skip to content</a><div class="wrap">
+{header(path)}
+<main id="main" class="document chapter-leaf" tabindex="-1">
+<div class="running-head"><nav aria-label="Breadcrumb"><a href="/" class="running-home">{icon("home")} Home</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(crumb)}</span></nav><span class="chapter-position">{position}</span></div>
 {body}</main>
 {chapter_nav}
 {footer()}
@@ -267,7 +283,10 @@ def cert_card(cert):
 
 
 def skills():
-    return "".join(f'<article class="mini"><h3>{esc(group["name"])}</h3><div class="chips">{tags(group["items"])}</div></article>' for group in PROFILE["skills"])
+    def skill_id(group):
+        return re.sub(r"[^a-z0-9]+", "-", group["name"].lower()).strip("-")
+
+    return "".join(f'<article class="mini" id="{skill_id(group)}"><h3>{esc(group["name"])}</h3><div class="chips">{tags(group["items"])}</div></article>' for group in PROFILE["skills"])
 
 
 def cta(title="Have a related engineering question?", message="Let's connect on mobile architecture, quality strategy and practical delivery."):
@@ -275,13 +294,12 @@ def cta(title="Have a related engineering question?", message="Let's connect on 
 
 
 def build_home():
-    rows = []
-    for index, chapter in enumerate(CHAPTERS, 1):
-        rows.append(f'''<li><a id="{chapter.slug}" data-legacy="{esc(chapter.aliases)}" href="{chapter.url}" data-turn="next">
-<span class="chapter-number" aria-hidden="true">{index:02d}</span><span class="entry-copy"><strong>{esc(chapter.label)}</strong><small>{esc(chapter.summary)}</small></span><span class="entry-glyph" aria-hidden="true">{icon("next")}</span></a></li>''')
     head = metadata(NAME + " | Mobile Engineering, Quality & Delivery", "Open Tamilselvan Ramalingam’s engineering portfolio, from Android projects and mobile quality architecture to writing, credentials and lessons on payment security.", "/", "ProfilePage", {"@id": BASE + "/#person"})
-    write_page("index.html", render_template("dashboard", HEAD=head, HEADER=header(home=True), FOOTER=footer(),
-                                             CONTENTS="\n".join(rows), PAGER=pager()))
+    symbols = {name.upper(): icon(name) for name in ("arrow", "external", "phone", "layers", "chip", "cloud", "cube", "people")}
+    write_page("index.html", render_template(
+        "dashboard", HEAD=head, HEADER=header(), FOOTER=footer(), NAME=esc(NAME),
+        LINKEDIN=esc(PROFILE["linkedin"]), LINKEDIN_ICON=icon("linkedin"), **symbols,
+    ))
 
 
 def build_chapters():
