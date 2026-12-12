@@ -1,0 +1,182 @@
+/* Section and detail pages share one reading width and the same navigation line. */
+@media screen {
+  .chapter-view :is(.document, .book-pager) {
+    width: min(80rem, 91%);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+  .chapter-view .document {
+    margin-block: 0 2rem;
+    padding: 0;
+  }
+  .chapter-view .running-head,
+  .chapter-view .running-head nav {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+    min-width: 0;
+    color: var(--sub);
+    font-size: .9rem;
+  }
+  .chapter-view .running-head {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-bottom: clamp(1.5rem, 2.25vw, 2.25rem);
+    padding-block: .35rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .chapter-view .running-home {
+    flex: none;
+    line-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .chapter-view .running-home .icon {
+    vertical-align: middle;
+    margin: -.2em .3rem 0 0;
+    width: 1.05rem;
+  }
+  .chapter-view .chapter-position {
+    margin-left: auto;
+    font-size: .75rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .chapter-view .document :is(h1,h2,h3) {
+    font-family: var(--display);
+    color: inherit;
+    line-height: 1.12;
+  }
+  .chapter-view .document h1 {
+    font-size: clamp(2.15rem, 4.3vw, 3.95rem);
+    margin-bottom: .65rem;
+    letter-spacing: -.045em;
+  }
+  .chapter-view .document h2 { font-size: clamp(1.7rem, 2.7vw, 2.45rem); }
+  .chapter-view .document h3 { font-size: clamp(1.4rem, 1.9vw, 1.7rem); }
+  .chapter-view .document .cert-card h3 {
+    font-weight: 650;
+    font-family: inherit;
+    font-size: 1.03rem;
+    line-height: 1.35;
+  }
+  .chapter-view .panel-head,
+  .chapter-view .document-intro { margin-bottom: clamp(1.5rem, 2.4vw, 2rem); }
+  .chapter-view .panel-head p,
+  .chapter-view .lede { font-size: clamp(1.02rem, 1.45vw, 1.22rem); line-height: 1.5; }
+  .chapter-view .panel-head .text-link { max-width: none; }
+  .chapter-view .eyebrow { letter-spacing: .15em; }
+  .chapter-view .mini:not(.royal-card),
+  .chapter-view .lesson-guide .episode {
+    border-radius: 1.25rem;
+    background: linear-gradient(145deg, var(--surface) 27%, var(--glass) 72%, var(--chip));
+    box-shadow: 0 4px 15px #164b9910;
+  }
+  .chapter-view :is(.project-mark, .resource-symbol, .cert-icon) {
+    background: linear-gradient(155deg, var(--surface) 12%, var(--chip) 80%, var(--line));
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 7px #1751ae12;
+  }
+  .chapter-view .project-card .project-mark {
+    position: absolute;
+    inset: 1.35rem 1.35rem auto auto;
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+  .chapter-view .project-card { position: relative; }
+  .chapter-view .project-card :is(.eyebrow, h3) { padding-right: 3.8rem; }
+  .chapter-view .mini .text-link { align-self: flex-start; }
+  .chapter-view .story-card .text-link { margin-top: 0; align-self: center; }
+  .chapter-view .project-card .text-link,
+  .chapter-view .feature-card .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    text-decoration: none;
+    padding-top: .4rem;
+    margin-bottom: -.55rem;
+  }
+  .chapter-view :is(.project-card,.feature-card) .text-link::after {
+    content: "";
+    flex: none;
+    width: .45rem;
+    height: .45rem;
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: rotate(45deg);
+  }
+  .chapter-view .text-link:hover,
+  .chapter-view .running-home:hover { text-decoration: underline; }
+  .chapter-view .chip { font-size: .84rem; line-height: 1.4; }
+  .chapter-view .royal-card {
+    color: white;
+    border-color: #1957df;
+    background: radial-gradient(ellipse at 92% 125%, #799fff 0%, transparent 43%),
+      linear-gradient(120deg, #104ce2, #042da8);
+  }
+  .chapter-view .royal-card :is(p,.text-link) { color: white; }
+  .chapter-view .royal-card .btn { color: #103aa8; background: white; }
+  .chapter-view .royal-card .btn:hover { background: #ecf2ff; }
+  .chapter-view .metrics { background: linear-gradient(125deg, var(--surface), var(--chip)); }
+  .chapter-view .metric strong { font-family: var(--display); letter-spacing: -.03em; }
+  .chapter-view .lesson-guide :is(.player-well,video,.table-wrap) { border-radius: .9rem; }
+  .chapter-view .book-pager {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .chapter-view .pager-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 44px;
+    min-width: 0;
+    font-size: .95rem;
+    line-height: 1.4;
+    font-weight: 600;
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  .chapter-view .pager-link:hover { text-decoration: underline; }
+  .chapter-view .pager-link[data-turn="next"] {
+    margin-left: auto;
+    text-align: right;
+  }
+}
+
+/* Align paired cards even if one heading or description wraps. */
+@media screen and (min-width: 701px) {
+  @supports (grid-template-rows: subgrid) {
+    .chapter-view :is(.project-card, .story-card) {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+    .chapter-view .story-card .story-actions { margin-top: 0; align-self: start; }
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .chapter-view .panel-head { flex-wrap: wrap; }
+  .chapter-view .panel-head .text-link { text-align: left; }
+  .chapter-view .project-card .project-mark {
+    inset: 1.05rem 1.05rem auto auto;
+    width: 2.7rem;
+    height: 2.7rem;
+  }
+  .chapter-view .project-card :is(.eyebrow, h3) { padding-right: 3rem; }
+  .chapter-view .chapter-position { display: none; }
+  .chapter-view .pager-link { font-size: .875rem; gap: .2rem; }
+}
+@media print {
+  .chapter-view :is(.book-pager, .running-head) { display: none; }
+  .chapter-view .document { width: 100%; padding: 0; margin: 0; }
+  .chapter-view .document :is(h1,h2,h3) { break-after: avoid; }
+}

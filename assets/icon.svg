@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#102c3b"/><text x="9" y="43" font-family="system-ui,sans-serif" font-size="30" font-weight="800" fill="#eaf9ff">TR</text><circle cx="53" cy="43" r="4" fill="#64e8ee"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 40">
+  <defs>
+    <linearGradient id="left" x2=".28" y2="1"><stop stop-color="#a7d7ff"/><stop offset=".5" stop-color="#639bff"/><stop offset="1" stop-color="#275dfb"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#0050fa"/><stop offset="1" stop-color="#0021d1"/></linearGradient>
+  </defs>
+  <path fill="url(#right)" d="M20 1h10l19 38H37L20 6z"/>
+  <path fill="url(#left)" d="M1 39 20 1h10L13 37q-1 2-4 2z"/>
+  <path fill="#fff" opacity=".2" d="M20 1h10L13 37 1 39z"/>
+</svg>

@@ -1,37 +1,62 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>@@HEAD@@</head>
-<body class="book-site home-view" data-next-page="/overview.html">
+<body class="home-view">
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 @@HEADER@@
 <main id="main" tabindex="-1">
-  <div class="book-surface opening-spread">
-    <section class="title-leaf" aria-labelledby="book-title">
-      <p class="page-heading"><span class="rule-mark" aria-hidden="true"></span>Mobile engineering · Quality · Delivery</p>
-      <div class="title-block">
-        <h1 id="book-title">Tamilselvan Ramalingam</h1>
-        <p class="cover-role"><strong>Engineering Delivery Lead</strong></p>
-        <p class="cover-intro">Building reliable mobile experiences, thoughtful automation and practical AI workflows.</p>
+  <section class="hero" aria-labelledby="intro">
+    <div class="hero-art" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <p class="kicker">Mobile engineering · Quality · Delivery</p>
+      <h1 id="intro">@@NAME@@</h1>
+      <p class="hero-role">Engineering Delivery Lead</p>
+      <p class="hero-intro">Building reliable mobile experiences, thoughtful automation and practical AI workflows.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/projects.html">Explore My Work @@ARROW@@</a>
+        <a class="btn network" href="@@LINKEDIN@@" rel="me">@@LINKEDIN_ICON@@ LinkedIn @@EXTERNAL@@</a>
       </div>
-      <div class="purpose-note">
-        <p class="purpose-label"><strong>Engineering with purpose</strong></p>
-        <h2>Experience meets curiosity.</h2>
-        <p class="purpose-copy">Mobile systems, dependable delivery and ideas worth sharing.</p>
+      <p class="purpose"><strong>Engineering with purpose.</strong><br>Experience meets curiosity.</p>
+    </div>
+  </section>
+  <nav class="disciplines" aria-label="Areas of expertise">
+    <a href="/expertise.html#mobile-engineering"><span>@@PHONE@@</span><b>Mobile<br> Development</b></a>
+    <a href="/mobile-framework.html"><span>@@LAYERS@@</span><b>Test Automation<br> &amp; Frameworks</b></a>
+    <a href="/agentic-ai.html"><span>@@CHIP@@</span><b>Agentic AI<br> &amp; MCP</b></a>
+    <a href="/expertise.html#delivery-reliability"><span>@@CLOUD@@</span><b>Reliability<br> (SRE)</b></a>
+    <a href="/expertise.html#architecture"><span>@@CUBE@@</span><b>Platform<br> Architecture</b></a>
+    <a href="/resume.html"><span>@@PEOPLE@@</span><b>Engineering<br> Leadership</b></a>
+  </nav>
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="feature-heading">
+      <div>
+        <p class="kicker">Featured</p>
+        <h2 id="featured-title">Explore, Learn and Build</h2>
       </div>
-      <div class="snapshot">
-        <img src="/assets/travel.webp" width="850" height="638" fetchpriority="high" alt="Tamilselvan aboard a boat">
-      </div>
-    </section>
-    <nav id="contents" class="index-leaf" aria-labelledby="contents-heading">
-      <div class="ribbon" aria-hidden="true"></div>
-      <p class="page-heading">Chapter index</p>
-      <h2 id="contents-heading">Table of contents</h2>
-      <ol class="contents-list">@@CONTENTS@@</ol>
-      <div class="leaf-footer"><span>Eight chapters</span><span aria-hidden="true">ii</span></div>
-    </nav>
-  </div>
-  @@PAGER@@
+      <a href="/projects.html">View All Projects @@ARROW@@</a>
+    </div>
+    <div class="feature-links">
+      <a class="feature-link applications" href="/projects.html">
+        <span class="tag">Projects</span>
+        <h3>Android Applications</h3>
+        <p>Personal projects, mobile apps and real-world implementations.</p>
+        <span class="open-link">View Projects @@ARROW@@</span>
+      </a>
+      <a class="feature-link stories" href="/writing.html">
+        <span class="tag">Medium</span>
+        <h3>Technical Stories</h3>
+        <p>My articles on digital wallets and engineering careers.</p>
+        <span class="open-link">Read on Medium @@ARROW@@</span>
+      </a>
+      <a class="feature-link security" href="/learn-financial-security.html">
+        <span class="tag">Learn</span>
+        <h3>Learn Financial Security</h3>
+        <p>Practical guides to build financial awareness and a secure digital life.</p>
+        <span class="open-link">Explore Learning @@ARROW@@</span>
+      </a>
+    </div>
+  </section>
 </main>
 @@FOOTER@@
 </div>

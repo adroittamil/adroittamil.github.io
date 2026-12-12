@@ -2,7 +2,7 @@
 
 Public portfolio: **https://adroittamil.github.io/**
 
-A book-style portfolio in Light Frost and Royal Blue with a descriptive table of contents, eight chapters,
+A responsive Light Frost and Royal Blue portfolio with eight directly linked sections,
 independent project pages, published Medium writing, credentials and learning resources.
 The site is static HTML, CSS and small JavaScript enhancements. Visitors do not need a
 framework download, account, third-party font service or analytics script.
@@ -10,7 +10,7 @@ framework download, account, third-party font service or analytics script.
 ## Content and design
 
 - Eight individually addressable chapters: Overview, Projects, Medium, Learn Financial Security, Credentials, Expertise, Résumé and Contact.
-- The opening spread pairs Tamilselvan’s professional introduction and photograph with the chapter index. Follow a contents entry, use the previous/next links, or drag a paper edge to turn a page. Links work with JavaScript disabled. Reduced-motion preferences skip the animation.
+- The homepage pairs Tamilselvan’s introduction with glass artwork, project and LinkedIn links, six areas of expertise and three featured destinations. The Overview and Résumé retain the original photographs. The compact navigation expands by default without JavaScript. Each section also has previous and next links.
 - Four substantive project pages explain purpose, audience, scope and engineering questions.
 - Two currently visible public Medium stories, with verified titles, dates and reading times.
 - A standalone writing archive and Atom publication feed.
@@ -30,7 +30,7 @@ store availability, client adoption or measured results.
 Update profile, credentials, project details and stories in `data/profile.json`.
 Edit the eight video lessons in `templates/financial-security.html`. Their local videos, posters and captions live under `videos/`. The chapter-specific styles are in `assets/lessons.css`.
 
-Homepage structure lives in `templates/dashboard.html`. The `CHAPTERS` list in `build.py` defines the menu, descriptions, reading order and old bookmark aliases. The generator renders individual pages using the chapter templates and profile data. The book layout lives in `assets/slambook.css`. The page-turn effect uses the browser’s snapshots of the outgoing and incoming pages. Its styles and gesture handling live in `assets/page-turn.css` and `assets/page-turn.js`.
+Homepage structure lives in `templates/dashboard.html`. The `CHAPTERS` list in `build.py` defines the menu, descriptions, reading order and old bookmark aliases. The generator renders individual pages using the chapter templates and profile data. Shared navigation and theme styles are in `assets/portfolio.css`. The homepage and interior layouts use `assets/home.css` and `assets/sections.css`. The four decorative `glass-*.webp` assets come from the approved design. Text, controls, icons and links render independently. The older page-turn assets are no longer loaded.
 
 ```sh
 python3 build.py
@@ -56,7 +56,7 @@ Quality checks cover:
 
 - Metadata, structured data, local references, semantic structure and generated-file parity.
 - Four viewport widths: 320, 390, 768 and 1440 pixels.
-- The contents page, chapter links, keyboard navigation, page turns, old bookmarks, filters and saved themes.
+- The primary menu, keyboard and touch navigation, featured cards, old bookmarks, filters and saved themes.
 - All supporting-page layouts, visible images and the no-JavaScript fallback.
 - Automated axe accessibility checks in both color themes.
 

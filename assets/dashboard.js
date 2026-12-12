@@ -19,15 +19,39 @@
     try { localStorage.setItem('portfolio-theme', theme); } catch (_) { /* Preference is optional. */ }
   });
 
+  const toggle = document.querySelector('#menu-toggle');
+  const header = document.querySelector('.header');
+  if (toggle && header) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && isOpen()) {
+        close();
+        toggle.focus();
+      }
+    });
+    for (const type of ['focusin', 'click']) {
+      document.addEventListener(type, event => {
+        if (isOpen() && !header.contains(event.target)) close();
+      });
+    }
+    header.querySelector('.site-nav').addEventListener('click', event => {
+      if (event.target.closest('a')) close();
+    });
+    window.matchMedia('(min-width: 1120px)').addEventListener('change', close);
+    window.addEventListener('pageshow', close);
+  }
+
   // Old bookmarks used a section hash on the landing page.
-  const contents = document.querySelector('.contents-list');
+  const contents = document.querySelector('.home-view .site-nav');
   if (contents) {
     function followBookmark() {
       let section;
       try { section = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
       if (!section) return;
       for (const link of contents.querySelectorAll('a[data-legacy]')) {
-        if (section === link.id || link.dataset.legacy.split(' ').includes(section)) {
+        if (link.dataset.legacy.split(' ').includes(section)) {
           const target = new URL(link.href);
           target.search = location.search;
           if (section === 'wallet-resources') target.hash = section;
